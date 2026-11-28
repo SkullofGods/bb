@@ -67,6 +67,7 @@
       case 'more': return { tab: 'more', run: VIEWS.more };
       case 'ai': return { tab: null, run: VIEWS.ai };
       case 'updates': return { tab: 'more', run: VIEWS.updates };
+      case 'tickets': return { tab: 'more', run: VIEWS.tickets };
       case 'search': return { tab: null, run: function () { return VIEWS.searchView(q); } };
       default: return { tab: 'home', run: VIEWS.home };
     }
@@ -134,6 +135,7 @@
       var href = t.dataset.href;
       // маршрут приложения начинается с #, всё остальное — обычная ссылка
       if (href.charAt(0) === '#') go(href);
+      else if (tg && tg.openLink) tg.openLink(href);   // внешние ссылки — через Telegram
       else location.href = href;
       return;
     }

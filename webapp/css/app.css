@@ -403,6 +403,24 @@ details.acc .acc-body li::marker { color: var(--gold); }
 }
 .combo-desc { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
 
+/* Задачи и идеи */
+.ticket {
+  display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: 14px; padding: 11px 12px; margin-bottom: 8px;
+}
+.ticket .t-body { flex: 1 1 100%; font-size: 13.5px; line-height: 1.5; white-space: pre-wrap; }
+.ticket .t-date { color: var(--muted-2); }
+.ticket .t-btn { margin-left: auto; cursor: pointer; }
+.ticket.done .t-body { color: var(--muted-2); text-decoration: line-through; }
+.ticket.done { opacity: .75; }
+textarea {
+  width: 100%; padding: 11px 13px; border-radius: 12px; font: inherit; font-size: 14px;
+  background: var(--surface); border: 1px solid var(--line); color: var(--text);
+  outline: none; resize: vertical; min-height: 66px;
+}
+.chip.on { background: var(--gold-soft); border-color: var(--gold); color: var(--gold); }
+
 /* Поддержать разработчика: номер карты в шторке */
 .pay-card {
   font: 600 17px/1.3 ui-monospace, SFMono-Regular, Menlo, monospace;

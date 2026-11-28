@@ -185,6 +185,7 @@
       }
 
       html += UI.secTitle('Пригодится') +
+        UI.rowItem({ title: 'Видео-разборы', sub: 'Поиск закрытий этой операции на YouTube', href: 'https://www.youtube.com/results?search_query=' + encodeURIComponent('boom beach ' + o.en + ' operation walkthrough') }) +
         UI.rowItem({ title: 'Порядок атак на базе', sub: 'Что сносить первым и чем', href: '#/ops?tab=order' }) +
         UI.rowItem({ title: 'Про силовые базы', sub: 'Почему они каждый раз разные', href: '#/ops?tab=bases' }) +
         '<div class="tiny" style="margin-top:14px">Операция длится 23 ч 55 мин. У каждого игрока одна атака. ' +
@@ -538,6 +539,7 @@
         var p = params.target.split(':');
         if (p.length === 2) { st.target = { group: p[0], id: p[1], lvl: st.target.lvl }; CALC.saveState(st); }
       }
+      var tab = (params && params.tab) === 'adv' ? 'adv' : 'simple';
 
       var gb = gunboats.filter(function (x) { return x.id === 'gunboat'; })[0];
       var gbMax = CALC.maxLevel(gb);
@@ -547,12 +549,6 @@
         abilEntries[a.id] = gunboats.filter(function (x) { return x.id === a.id; })[0];
       });
 
-      var targetGroups = [
-        { key: 'defenses', t: 'Оборона' },
-        { key: 'proto_defenses', t: 'Прототипы' },
-        { key: 'buildings', t: 'Постройки' }
-      ];
-
       function opts(n, sel, label) {
         var s = '';
         for (var i = 1; i <= n; i++) {
@@ -561,65 +557,169 @@
         return s;
       }
 
-      var html =
-        '<div class="hero" style="background:linear-gradient(135deg,var(--blue-soft),transparent)">' +
-          '<span class="hero-badge">Калькулятор</span>' +
-          '<h1>Канонерка</h1>' +
-          '<p>Запас энергии, стоимость способностей и расчёт сноса цели.</p>' +
-        '</div>' +
+      var tabs = UI.seg([
+        { v: 'simple', t: 'Быстрый' },
+        { v: 'adv', t: 'Подробный' }
+      ], tab, 'data-calc-tab');
 
-        '<div class="card">' +
-          '<div class="calc-row">' +
-            '<div class="calc-field"><label>Уровень канонерки</label>' +
-              '<select id="c-gb">' + opts(gbMax, st.gb) + '</select></div>' +
-            '<div class="calc-field"><label>Бонус энергии, %</label>' +
-              '<input type="number" id="c-eb" min="0" max="120" step="1" value="' + st.energyBonus + '"></div>' +
+      var html = tabs;
+
+      if (tab === 'simple') {
+        html +=
+          '<div class="card" style="margin-top:12px">' +
+            '<div class="calc-row">' +
+              '<div class="calc-field"><label>Уровень канонерки</label>' +
+                '<select id="c-gb">' + opts(gbMax, st.gb) + '</select></div>' +
+              '<div class="calc-field"><label>Бонус статуй энергии, %</label>' +
+                '<input type="number" id="c-eb" min="0" max="120" step="1" value="' + st.energyBonus + '"></div>' +
+            '</div>' +
+            '<div class="calc-field" style="margin-bottom:0"><label>Снесено зданий (+3 ⚡ за каждое)</label>' +
+              '<input type="number" id="c-dest" min="0" max="80" step="1" value="' + st.destroyed + '"></div>' +
           '</div>' +
-          '<div class="calc-field" style="margin-bottom:0"><label>Снесено зданий на базе (+3 ⚡ за каждое)</label>' +
-            '<input type="number" id="c-dest" min="0" max="80" step="1" value="' + st.destroyed + '"></div>' +
-        '</div>' +
 
-        '<div class="result" id="c-res"></div>' +
+          profilesBar(st) +
 
-        UI.secTitle('План применений') +
-        '<div class="ab-list" id="c-plan"></div>' +
+          '<div class="result" id="c-res"></div>' +
+          '<div class="ab-list" id="c-plan"></div>' +
+          '<div class="src"><button class="chip" id="c-reset">Сбросить</button></div>';
+      } else {
+        var targetGroups = [
+          { key: 'defenses', t: 'Оборона' },
+          { key: 'proto_defenses', t: 'Прототипы' },
+          { key: 'buildings', t: 'Постройки' }
+        ];
 
-        UI.secTitle('Сколько нужно на цель') +
-        '<div class="card">' +
-          '<div class="calc-field"><label>Чем бьём</label>' +
-            UI.seg([{ v: 'artillery', t: 'Артиллерия' }, { v: 'barrage', t: 'Обстрел' }], st.weapon, 'data-wp') +
+        html +=
+          '<div class="hero" style="background:linear-gradient(135deg,var(--blue-soft),transparent);margin-top:12px">' +
+            '<span class="hero-badge">Калькулятор</span>' +
+            '<h1>Канонерка</h1>' +
+            '<p>Запас энергии, стоимость способностей и расчёт сноса цели.</p>' +
           '</div>' +
-          '<div class="calc-row">' +
-            '<div class="calc-field"><label>Уровень оружия</label><select id="c-wl"></select></div>' +
-            '<div class="calc-field"><label>Бонус урона, %</label>' +
-              '<input type="number" id="c-db" min="0" max="200" step="1" value="' + st.dmgBonus + '"></div>' +
-          '</div>' +
-          '<div class="calc-field"><label>Цель</label>' +
-            UI.seg(targetGroups.map(function (g) { return { v: g.key, t: g.t }; }), st.target.group, 'data-tg') +
-          '</div>' +
-          '<div class="calc-field"><label>Что сносим</label><select id="c-tgt"></select></div>' +
-          '<div class="calc-row">' +
-            '<div class="calc-field"><label>Уровень цели</label><select id="c-tl"></select></div>' +
-            '<div class="calc-field"><label>Бонус прочности, %</label>' +
-              '<input type="number" id="c-hb" min="0" max="200" step="1" value="' + st.hpBonus + '"></div>' +
-          '</div>' +
-          '<div id="c-target-res"></div>' +
-        '</div>' +
 
-        '<div class="note tip" style="margin-top:12px"><b>Как пользоваться</b>' +
-        'Бонусы — это суммарные проценты от статуй, гравировок и эффектов. Если бонусов нет, оставь нули — расчёт пойдёт по базовым цифрам вики.</div>' +
+          '<div class="card">' +
+            '<div class="calc-row">' +
+              '<div class="calc-field"><label>Уровень канонерки</label>' +
+                '<select id="c-gb">' + opts(gbMax, st.gb) + '</select></div>' +
+              '<div class="calc-field"><label>Бонус энергии, %</label>' +
+                '<input type="number" id="c-eb" min="0" max="120" step="1" value="' + st.energyBonus + '"></div>' +
+            '</div>' +
+            '<div class="calc-field" style="margin-bottom:0"><label>Снесено зданий на базе (+3 ⚡ за каждое)</label>' +
+              '<input type="number" id="c-dest" min="0" max="80" step="1" value="' + st.destroyed + '"></div>' +
+          '</div>' +
 
-        '<div class="src"><button class="chip" id="c-reset">Сбросить настройки</button></div>';
+          profilesBar(st) +
+
+          '<div class="result" id="c-res"></div>' +
+
+          UI.secTitle('План применений') +
+          '<div class="ab-list" id="c-plan"></div>' +
+
+          UI.secTitle('Сколько нужно на цель') +
+          '<div class="card">' +
+            '<div class="calc-field"><label>Чем бьём</label>' +
+              UI.seg([{ v: 'artillery', t: 'Артиллерия' }, { v: 'barrage', t: 'Обстрел' }], st.weapon, 'data-wp') +
+            '</div>' +
+            '<div class="calc-row">' +
+              '<div class="calc-field"><label>Уровень оружия</label><select id="c-wl"></select></div>' +
+              '<div class="calc-field"><label>Бонус урона, %</label>' +
+                '<input type="number" id="c-db" min="0" max="200" step="1" value="' + st.dmgBonus + '"></div>' +
+            '</div>' +
+            '<div class="calc-field"><label>Цель</label>' +
+              UI.seg(targetGroups.map(function (g) { return { v: g.key, t: g.t }; }), st.target.group, 'data-tg') +
+            '</div>' +
+            '<div class="calc-field"><label>Что сносим</label><select id="c-tgt"></select></div>' +
+            '<div class="calc-row">' +
+              '<div class="calc-field"><label>Уровень цели</label><select id="c-tl"></select></div>' +
+              '<div class="calc-field"><label>Бонус прочности, %</label>' +
+                '<input type="number" id="c-hb" min="0" max="200" step="1" value="' + st.hpBonus + '"></div>' +
+            '</div>' +
+            '<div id="c-target-res"></div>' +
+          '</div>' +
+
+          '<div class="note tip" style="margin-top:12px"><b>Как пользоваться</b>' +
+          'Бонусы — это суммарные проценты от статуй, гравировок и эффектов. Если бонусов нет, оставь нули — расчёт пойдёт по базовым цифрам вики.</div>' +
+
+          '<div class="src"><button class="chip" id="c-reset">Сбросить настройки</button></div>';
+      }
 
       return {
         title: 'Калькулятор',
         html: html,
-        after: function (root) { wireCalc(root, st, gunboats, abilEntries, gb, res); }
+        after: function (root) {
+          wireCalc(root, st, gunboats, abilEntries, gb, res, tab);
+          root.querySelectorAll('[data-calc-tab]').forEach(function (b) {
+            b.onclick = function () { App.go('#/calc?tab=' + b.dataset.calcTab); };
+          });
+          wireProfiles(root, st, tab);
+        }
       };
     });
   }
 
-  function wireCalc(root, st, gunboats, abilEntries, gb, res) {
+  /* ---------- профили калькулятора ---------- */
+
+  function profilesBar(st) {
+    var list = CALC.loadProfiles();
+    var chips = list.map(function (p) {
+      return '<span class="chip sm' + (st.profile === p.name ? ' on' : '') + '" data-profile="' + esc(p.name) + '">' +
+        esc(p.name) + '</span>';
+    }).join('');
+    return '<div class="chips" style="margin:12px 0">' + chips +
+      '<span class="chip sm" data-profile-save="1">💾 Сохранить</span>' +
+      (st.profile ? '<span class="chip sm" data-profile-del="1">🗑</span>' : '') +
+    '</div>';
+  }
+
+  function wireProfiles(root, st, tab) {
+    var go = function () { App.go('#/calc?tab=' + tab); };
+    root.querySelectorAll('[data-profile]').forEach(function (c) {
+      c.onclick = function () {
+        var list = CALC.loadProfiles();
+        var p = list.filter(function (x) { return x.name === c.dataset.profile; })[0];
+        if (!p) return;
+        var d = CALC.defaults();
+        var s = Object.assign({}, d, p.state);
+        ['plan', 'lv', 'target'].forEach(function (k) { s[k] = Object.assign({}, d[k], p.state[k] || {}); });
+        CALC.saveState(s);
+        go();
+      };
+    });
+    var saveBtn = root.querySelector('[data-profile-save]');
+    if (saveBtn) saveBtn.onclick = function () {
+      UI.sheet(
+        '<div class="sec-title" style="margin-top:12px">Сохранить пресет</div>' +
+        '<div class="card">' +
+          '<div class="calc-field"><label>Название</label>' +
+            '<input id="pf-name" placeholder="Например: Дымы на воинах / Акк №2" value="' + esc(st.profile || '') + '"></div>' +
+          '<button class="chip" id="pf-save" style="width:100%;padding:12px">Сохранить</button>' +
+        '</div>'
+      );
+      var inp = document.getElementById('pf-name');
+      var b = document.getElementById('pf-save');
+      b.onclick = function () {
+        var name = (inp.value || '').trim();
+        if (!name) return;
+        var list = CALC.loadProfiles().filter(function (x) { return x.name !== name; });
+        st.profile = name;
+        list.unshift({ name: name, state: CALC.snapshot(st) });
+        CALC.saveProfiles(list);
+        CALC.saveState(st);
+        UI.closeSheet();
+        go();
+      };
+      setTimeout(function () { try { inp.focus(); } catch (e) {} }, 80);
+    };
+    var delBtn = root.querySelector('[data-profile-del]');
+    if (delBtn) delBtn.onclick = function () {
+      var list = CALC.loadProfiles().filter(function (x) { return x.name !== st.profile; });
+      CALC.saveProfiles(list);
+      delete st.profile;
+      CALC.saveState(st);
+      go();
+    };
+  }
+
+  function wireCalc(root, st, gunboats, abilEntries, gb, res, tab) {
     var groupsData = { defenses: res[1], proto_defenses: res[2], buildings: res[3] };
 
     function save() { CALC.saveState(st); }
@@ -755,39 +855,48 @@
       };
     }
 
-    function repaintAll() { renderEnergy(); renderTarget(); }
+    function repaintAll() {
+      renderEnergy();
+      if (tab !== 'simple') renderTarget();
+    }
 
     root.querySelector('#c-gb').onchange = function (ev) { st.gb = +ev.target.value; save(); repaintAll(); };
     root.querySelector('#c-eb').oninput = function (ev) { st.energyBonus = +ev.target.value || 0; save(); repaintAll(); };
     root.querySelector('#c-dest').oninput = function (ev) { st.destroyed = +ev.target.value || 0; save(); repaintAll(); };
-    root.querySelector('#c-db').oninput = function (ev) { st.dmgBonus = +ev.target.value || 0; save(); renderTarget(); };
-    root.querySelector('#c-hb').oninput = function (ev) { st.hpBonus = +ev.target.value || 0; save(); renderTarget(); };
-    root.querySelector('#c-wl').onchange = function (ev) { st.lv[st.weapon] = +ev.target.value; save(); renderTarget(); };
-    root.querySelector('#c-tgt').onchange = function (ev) { st.target.id = ev.target.value; save(); fillTargetLevels(); renderTarget(); };
-    root.querySelector('#c-tl').onchange = function (ev) { st.target.lvl = +ev.target.value; save(); renderTarget(); };
 
-    root.querySelectorAll('[data-wp]').forEach(function (b) {
-      b.onclick = function () {
-        st.weapon = b.dataset.wp; save();
-        root.querySelectorAll('[data-wp]').forEach(function (x) { x.classList.toggle('on', x === b); });
-        fillWeaponLevels(); renderTarget(); UI.haptic('sel');
-      };
-    });
-    root.querySelectorAll('[data-tg]').forEach(function (b) {
-      b.onclick = function () {
-        st.target.group = b.dataset.tg; save();
-        root.querySelectorAll('[data-tg]').forEach(function (x) { x.classList.toggle('on', x === b); });
-        fillTargets(); renderTarget(); UI.haptic('sel');
-      };
-    });
+    if (tab !== 'simple') {
+      root.querySelector('#c-db').oninput = function (ev) { st.dmgBonus = +ev.target.value || 0; save(); renderTarget(); };
+      root.querySelector('#c-hb').oninput = function (ev) { st.hpBonus = +ev.target.value || 0; save(); renderTarget(); };
+      root.querySelector('#c-wl').onchange = function (ev) { st.lv[st.weapon] = +ev.target.value; save(); renderTarget(); };
+      root.querySelector('#c-tgt').onchange = function (ev) { st.target.id = ev.target.value; save(); fillTargetLevels(); renderTarget(); };
+      root.querySelector('#c-tl').onchange = function (ev) { st.target.lvl = +ev.target.value; save(); renderTarget(); };
+
+      root.querySelectorAll('[data-wp]').forEach(function (b) {
+        b.onclick = function () {
+          st.weapon = b.dataset.wp; save();
+          root.querySelectorAll('[data-wp]').forEach(function (x) { x.classList.toggle('on', x === b); });
+          fillWeaponLevels(); renderTarget(); UI.haptic('sel');
+        };
+      });
+      root.querySelectorAll('[data-tg]').forEach(function (b) {
+        b.onclick = function () {
+          st.target.group = b.dataset.tg; save();
+          root.querySelectorAll('[data-tg]').forEach(function (x) { x.classList.toggle('on', x === b); });
+          fillTargets(); renderTarget(); UI.haptic('sel');
+        };
+      });
+    }
+
     root.querySelector('#c-reset').onclick = function () {
       UI.store.del('bb_calc_v1');
-      App.go('#/calc', true);
+      App.go('#/calc?tab=' + (tab || 'simple'), true);
     };
 
     renderPlan();
-    fillWeaponLevels();
-    fillTargets();
+    if (tab !== 'simple') {
+      fillWeaponLevels();
+      fillTargets();
+    }
     repaintAll();
   }
 
@@ -936,6 +1045,8 @@
 
         UI.rowItem({ title: '🗞 Обновления игры', sub: 'Последние патчи с вики (автоперевод)', href: '#/updates' }) +
 
+        UI.rowItem({ title: '💬 Задачи и идеи', sub: 'Предложение оставляет любой, отмечает хозяин', href: '#/tickets' }) +
+
         UI.rowItem({ title: '🩺 Диагностика', sub: 'Если приложение открылось криво', href: 'debug.html' }) +
 
         '<div class="card" style="margin-top:16px">' +
@@ -1052,6 +1163,132 @@
     });
   }
 
+  /* ======================= ЗАДАЧИ И ИДЕИ ======================= */
+
+  function ticketsView() {
+    var pin = UI.store.get('bb_ticket_pin', '');
+
+    function draw(root) {
+      fetch('api/tickets').then(function (r) { return r.json(); }).then(function (out) {
+        var items = out.items || [];
+        var open = items.filter(function (t) { return !t.done; });
+        var done = items.filter(function (t) { return t.done; });
+
+        function ticket(t, isDone) {
+          return '<div class="ticket' + (isDone ? ' done' : '') + '">' +
+            '<div class="t-body">' + esc(t.text) +
+              (t.who ? '<span class="tiny" style="display:block;margin-top:5px">— ' + esc(t.who) + '</span>' : '') +
+            '</div>' +
+            '<span class="tiny t-date">' + esc(t.ts) + '</span>' +
+            (isDone
+              ? '<button class="chip sm t-btn" data-undone="' + esc(t.id) + '">вернуть</button>'
+              : '<button class="chip sm t-btn" data-done="' + esc(t.id) + '">✓ готово</button>') +
+          '</div>';
+        }
+
+        root.querySelector('#tk-list').innerHTML =
+          (open.length ? open.map(function (t) { return ticket(t, false); }).join('')
+                        : '<div class="empty" style="padding:20px"><i>📭</i>Открытых задач нет</div>') +
+          (done.length ? UI.accordion('Выполнено · ' + done.length,
+              done.map(function (t) { return ticket(t, true); }).join(''), false) : '');
+
+        root.querySelectorAll('[data-done]').forEach(function (b) {
+          b.onclick = function () { mark(root, b.dataset.done); };
+        });
+        root.querySelectorAll('[data-undone]').forEach(function (b) {
+          b.onclick = function () { mark(root, b.dataset.undone); };
+        });
+      }).catch(function () {
+        root.querySelector('#tk-list').innerHTML =
+          '<div class="empty"><i>⚠️</i>Не удалось загрузить — попробуй позже</div>';
+      });
+    }
+
+    function mark(root, id) {
+      var send = function (p) {
+        fetch('api/tickets', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: id, pin: p || '' })
+        }).then(function (r) {
+          if (r.status === 403) {
+            UI.store.set('bb_ticket_pin', '');
+            pin = '';
+            askPin(root, 'Пин неверен. Введи пин хозяина:');
+            return null;
+          }
+          return r.json();
+        }).then(function (ok) {
+          if (ok) { UI.haptic('medium'); draw(root); }
+        }).catch(function () {});
+      };
+      if (window._tkNeedsPin && !pin) { askPin(root, 'Отметку делает хозяин — введи пин:'); return; }
+      send(pin);
+    }
+
+    function askPin(root, msg) {
+      UI.sheet(
+        '<div class="sec-title" style="margin-top:12px">Пин хозяина</div>' +
+        '<div class="card">' +
+          '<div class="tiny" style="margin-bottom:8px">' + esc(msg) + '</div>' +
+          '<div class="calc-field"><input id="tk-pin" placeholder="Пин"></div>' +
+          '<button class="chip" id="tk-pin-ok" style="width:100%;padding:12px">Отправить</button>' +
+        '</div>'
+      );
+      var inp = document.getElementById('tk-pin');
+      document.getElementById('tk-pin-ok').onclick = function () {
+        pin = inp.value.trim();
+        UI.store.set('bb_ticket_pin', pin);
+        window._tkNeedsPin = false;
+        UI.closeSheet();
+        draw(root);
+      };
+    }
+
+    var html =
+      '<div class="hero"><span class="hero-badge">предложения</span>' +
+        '<h1>Задачи и идеи</h1>' +
+        '<p>Что поправить и что добавить в справочник. Задачу оставляет любой, отмечает выполненной хозяин.</p>' +
+      '</div>' +
+      '<div class="card" style="margin-bottom:12px">' +
+        '<div class="calc-field"><label>Задача или идея</label>' +
+          '<textarea id="tk-text" rows="3" maxlength="600" placeholder="Например: добавь видео по операции «Лабиринт»"></textarea></div>' +
+        '<div class="calc-row">' +
+          '<div class="calc-field"><label>От кого (не обязательно)</label>' +
+            '<input id="tk-who" maxlength="40" placeholder="Ник в игре"></div>' +
+          '<div class="calc-field" style="align-self:end"><button class="chip" id="tk-send" ' +
+            'style="width:100%;padding:12px">Отправить</button></div>' +
+        '</div>' +
+      '</div>' +
+      '<div id="tk-list"><div class="skel"></div></div>';
+
+    return {
+      title: 'Задачи и идеи',
+      html: html,
+      after: function (root) {
+        fetch('api/tickets').then(function (r) { return r.json(); }).then(function (o) {
+          window._tkNeedsPin = !!o.pin;
+        }).catch(function () {});
+        var send = root.querySelector('#tk-send');
+        send.onclick = function () {
+          var text = root.querySelector('#tk-text').value.trim();
+          if (!text) return;
+          send.disabled = true;
+          fetch('api/tickets', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text: text, who: root.querySelector('#tk-who').value.trim() })
+          }).then(function () {
+            root.querySelector('#tk-text').value = '';
+            UI.haptic('medium');
+            draw(root);
+          }).catch(function () {}).then(function () { send.disabled = false; });
+        };
+        draw(root);
+      }
+    };
+  }
+
   /* ======================= ОБНОВЛЕНИЯ ИГРЫ ======================= */
 
   function updatesView() {
@@ -1071,7 +1308,8 @@
               '<ul class="use">' + sec.v.map(function (l) {
                 return '<li>' + esc(l) + '</li>';
               }).join('') + '</ul>';
-          }).join('');
+          }).join('') +
+          '<div class="src tiny"><a class="link" target="_blank" rel="noopener" href="https://boombeach.fandom.com/wiki/Version_History">Полный патчноут на вики ↗</a></div>';
           var title = u.t + ' · ' + u.d;
           return UI.accordion(title, body, i === 0);
         }).join('') +
@@ -1177,6 +1415,7 @@
     catalog: catalog, detail: detail,
     gunboat: gunboat, calcView: calcView, statues: statues,
     guideArticle: guideArticle, faqView: faqView,
-    more: more, searchView: searchView, ai: aiView, updates: updatesView
+    more: more, searchView: searchView, ai: aiView, updates: updatesView,
+    tickets: ticketsView
   };
 })(window);

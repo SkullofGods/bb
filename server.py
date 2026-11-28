@@ -31,6 +31,24 @@ ROOT = os.path.join(BASE_DIR, "webapp")
 # строки важнее — им удобно пользоваться локально
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else int(os.environ.get("PORT") or 3000)
 
+# --- тикеты «задачи и идеи»: любой пишет, хозяин отмечает выполненным ---
+TICKETS_FILE = os.path.join(BASE_DIR, "tickets.json")
+TICKETS_PIN = os.environ.get("TICKETS_PIN", "").strip()
+_tickets_lock = threading.Lock()
+
+
+def _tickets_load():
+    try:
+        return json.load(open(TICKETS_FILE, encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+
+
+def _tickets_save(items):
+    tmp = TICKETS_FILE + ".tmp"
+    json.dump(items, open(tmp, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    os.replace(tmp, TICKETS_FILE)
+
 # --- ИИ-помощник (api.groq.com). Ключ живёт на сервере, в приложение не попадает ---
 GROQ_KEY = os.environ.get("GROQ_API_KEY", "").strip()
 GROQ_MODEL = os.environ.get("GROQ_MODEL", "").strip()
@@ -199,7 +217,55 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(body)
             return
+        if self.path.split("?")[0] == "/api/tickets":
+            with _tickets_lock:
+                items = _tickets_load()
+            self._json(200, {"items": items, "pin": bool(TICKETS_PIN)})
+            return
         super().do_GET()
+
+    def _api_tickets(self):
+        """Добавление задачи и отметка «выполнено».
+
+        Отметку делает хозяин: если задан TICKETS_PIN, нужен верный пин.
+        Файл лежит в корне контейнера — переживает рестарты, но не пересборку.
+        """
+        try:
+            size = int(self.headers.get("Content-Length") or 0)
+            body = json.loads(self.rfile.read(size).decode("utf-8") or "{}")
+        except Exception:
+            self._json(400, {"error": "не понял запрос"})
+            return
+        with _tickets_lock:
+            items = _tickets_load()
+            if "text" in body:
+                text = str(body.get("text") or "").strip()[:600]
+                if not text:
+                    self._json(400, {"error": "пустой текст"})
+                    return
+                who = str(body.get("who") or "").strip()[:40]
+                items.append({
+                    "id": str(int(time.time() * 1000)) + str(len(items)),
+                    "text": text, "who": who,
+                    "ts": time.strftime("%d.%m.%Y %H:%M"),
+                    "done": False,
+                })
+                _tickets_save(items)
+                self._json(200, {"ok": True})
+                return
+            if "id" in body:
+                if TICKETS_PIN and str(body.get("pin") or "").strip() != TICKETS_PIN:
+                    self._json(403, {"error": "неверный пин"})
+                    return
+                t = [x for x in items if x.get("id") == body["id"]]
+                if not t:
+                    self._json(404, {"error": "задача не найдена"})
+                    return
+                t[0]["done"] = not t[0].get("done")
+                _tickets_save(items)
+                self._json(200, {"ok": True, "done": t[0]["done"]})
+                return
+        self._json(400, {"error": "не понял запрос"})
 
     def _json(self, code, obj):
         body = json.dumps(obj, ensure_ascii=False).encode("utf-8")
@@ -211,7 +277,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_POST(self):
-        if self.path.split("?")[0] != "/api/ask":
+        route = self.path.split("?")[0]
+        if route == "/api/tickets":
+            return self._api_tickets()
+        if route != "/api/ask":
             self._json(404, {"error": "такого запроса нет"})
             return
         try:

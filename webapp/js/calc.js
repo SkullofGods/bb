@@ -13,6 +13,24 @@
   ];
 
   var KEY = 'bb_calc_v1';
+  var PKEY = 'bb_calc_profiles';
+
+  /* --- профили: несколько аккаунтов/сценариев (дымы сегодня, шоки завтра) --- */
+
+  function loadProfiles() {
+    try {
+      var l = JSON.parse(UI.store.get(PKEY, '[]'));
+      return Array.isArray(l) ? l : [];
+    } catch (e) { return []; }
+  }
+
+  function saveProfiles(list) {
+    UI.store.set(PKEY, JSON.stringify((list || []).slice(0, 12)));
+  }
+
+  function snapshot(s) {
+    return JSON.parse(JSON.stringify(s));
+  }
 
   function defaults() {
     return {
@@ -131,6 +149,7 @@
   global.CALC = {
     ABILS: ABILS,
     loadState: loadState, saveState: saveState, defaults: defaults,
+    loadProfiles: loadProfiles, saveProfiles: saveProfiles, snapshot: snapshot,
     statAt: statAt, maxLevel: maxLevel, abilityCost: abilityCost,
     costOf: costOf, fitsIn: fitsIn, gunboatEnergy: gunboatEnergy,
     weaponDamage: weaponDamage, targetHp: targetHp, toNum: toNum, colIndex: colIndex
