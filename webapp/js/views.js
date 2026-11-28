@@ -47,6 +47,12 @@
           return UI.rowItem({ title: a.title, sub: a.sub, href: '#/guide/' + a.id });
         }).join('') +
 
+        '<button class="row" data-href="#/tickets" style="margin-top:14px">' +
+          '<span class="t-ico" style="width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--line);font-style:normal;font-size:20px">💬</span>' +
+          '<span class="rt"><b>Задачи и идеи</b><span>Что поправить в справочнике — оставь предложение</span></span>' +
+          '<span class="chev">›</span>' +
+        '</button>' +
+
         '<button class="ai-cta" data-href="#/ai">' +
           '<span class="ico">🤖</span>' +
           '<span class="t"><b>Спросить ИИ-помощника</b><span>Связки, оборона, операции — ответ сразу</span></span>' +
@@ -185,7 +191,6 @@
       }
 
       html += UI.secTitle('Пригодится') +
-        UI.rowItem({ title: 'Видео-разборы', sub: 'Поиск закрытий этой операции на YouTube', href: 'https://www.youtube.com/results?search_query=' + encodeURIComponent('boom beach ' + o.en + ' operation walkthrough') }) +
         UI.rowItem({ title: 'Порядок атак на базе', sub: 'Что сносить первым и чем', href: '#/ops?tab=order' }) +
         UI.rowItem({ title: 'Про силовые базы', sub: 'Почему они каждый раз разные', href: '#/ops?tab=bases' }) +
         '<div class="tiny" style="margin-top:14px">Операция длится 23 ч 55 мин. У каждого игрока одна атака. ' +
@@ -278,6 +283,10 @@
             '<div class="bs-meta">ур. ' + s.lvl + ' · ' + s.fp + ' очков силы · ' + esc(s.date) +
             ' <span class="bs-hint">нажми, чтобы открыть</span></div></div>';
         }).join('') +
+
+        (b.video
+          ? UI.rowItem({ title: '🎬 Видео: как её закрывают', sub: b.video.t, href: b.video.u })
+          : '') +
 
         UI.secTitle('Встречается на операциях');
 
@@ -1044,8 +1053,6 @@
         ]) +
 
         UI.rowItem({ title: '🗞 Обновления игры', sub: 'Последние патчи с вики (автоперевод)', href: '#/updates' }) +
-
-        UI.rowItem({ title: '💬 Задачи и идеи', sub: 'Предложение оставляет любой, отмечает хозяин', href: '#/tickets' }) +
 
         UI.rowItem({ title: '🩺 Диагностика', sub: 'Если приложение открылось криво', href: 'debug.html' }) +
 
