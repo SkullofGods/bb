@@ -45,6 +45,41 @@ BASES = [
     ("photo_781@30-10-2025_19-16-37.jpg",  "Хардкор",            164, 292, []),
 ]
 
+# Видео-разборы закрытия для баз из чата (slug -> (id видео, подпись)).
+CHAT_VIDEOS = {
+    "dezhavyu":          ("sOUndRAJmFY", "Соло на прототипах и лазерщицах (Дуплексность)"),
+    "garmoniya":         ("Btr6CJz7oQY", "Двумя атаками топ-группой (Дуплексность)"),
+    "vpp":               ("f-_fZDzpBhc", "Двумя атаками, эффектная концовка (Дуплексность)"),
+    "podborodok":        ("QUo5bHRtZ_o", "Двумя атаками (Дуплексность)"),
+    "troica":            ("dL0a3e1b3zI", "Четырьмя атаками: взлом и командная работа (Дуплексность)"),
+    "pozvonochnik":      ("ImuzpPb3rug", "Двумя атаками (Дуплексность)"),
+    "mantikora":         ("P42bgI3iyCU", "Соло (Дуплексность)"),
+    "materinskaya-plata": ("V9tRsY4RRvQ", "Тремя атаками (Дуплексность)"),
+    "labirint":          ("bfGtNvdVd84", "Соло без базук (Дуплексность)"),
+    "kvota":             ("KAylxXom9wc", "Базуки: базовые принципы (операция Робкая надежда)"),
+    "bronenosec":        ("Jh0pMJmF0z8", "Соло, 7 шоков, энергия на экране (Тупик)"),
+    "dolgopyat":         ("pL2zL7XUfT4", "Энергия канонерки на экране (Масштабная атака)"),
+    "hardkor":           ("hgM7HdNWfNk", "Соло (Масштабная атака)"),
+}
+
+# Базы без скринов из чата: схема берётся кадром из видео-разбора на YouTube
+# (i.ytimg.com/vi/<id>/maxres1.jpg — чистый кадр 720p с начала атаки).
+# Кадр скачивается один раз и лежит в webapp/img/bases; пересборка не качает заново.
+# (slug-имя, название, id видео, подпись к видео, № операций)
+VIDEO_BASES = [
+    ("winged",       "Winged",       "JCpCGlvEMac", "Соло на прототипах и лазерщицах", [24]),
+    ("green-court",  "Green Court",  "1aXJJZDnl1k", "Тремя атаками: командная работа", [24]),
+    ("humblepie",    "Humblepie",   "dJgZ__0kFD0", "Двумя атаками", [24]),
+    ("redline",      "Redline",      "hQGIhCgixt0", "Двумя атаками", [24]),
+    ("outworks",     "Outworks",     "-N84cI_Znso", "Зачистка горячим котлом", [24]),
+    ("titan",        "Titan",        "sJZuK1gsBpE", "Соло", [24]),
+    ("titanic",      "Titanic",      "6k6VVCfyGlY", "Соло: заход по правому краю", [24]),
+    ("torrent",      "Torrent",      "x3d53u-6rFY", "Соло от топовой группы", [24]),
+    ("rogue",        "Rogue",        "g-Nz0wKYlX0", "Соло от топовой группы", [24]),
+    ("boomtown",     "Boomtown",     "OSTSqUbJDAE", "Соло на вертолётах с Руддеро", [24]),
+    ("strategize",   "Strategize",   "DuGVdjzxZzk", "Топовой группой", [24]),
+]
+
 TRANSLIT = {
     "а": "a", "б": "b", "в": "v", "г": "g", "д": "d", "е": "e", "ё": "e", "ж": "zh",
     "з": "z", "и": "i", "й": "y", "к": "k", "л": "l", "м": "m", "н": "n", "о": "o",
@@ -64,6 +99,22 @@ def find_export():
         if os.path.isdir(p):
             return p
     return ""
+
+
+def fetch_video_frame(vid, dst):
+    """Чистый кадр 720p с 25% видео. Скачиваем один раз."""
+    import urllib.request
+    if os.path.exists(dst) and os.path.getsize(dst) > 300:
+        return True
+    try:
+        d = urllib.request.urlopen(urllib.request.Request(
+            f"https://i.ytimg.com/vi/{vid}/maxres1.jpg",
+            headers={"User-Agent": "Mozilla/5.0"}), timeout=30).read()
+        open(dst, "wb").write(d)
+        return len(d) > 3000
+    except Exception as e:
+        print("  кадр не скачался:", vid, e)
+        return False
 
 
 def main():
@@ -103,13 +154,43 @@ def main():
             "date": date.group(1).replace("-", ".") if date else "",
         })
 
-    out = sorted(bases.values(), key=lambda b: -max(s["fp"] for s in b["shots"]))
+    # базы со схемой из видео: кадры уже скачаны в img/bases/tmp_video/
+    os.makedirs(os.path.join(OUTDIR, "tmp_video"), exist_ok=True)
+    for key, (vid, vtitle) in CHAT_VIDEOS.items():
+        if key in bases:
+            bases[key]["video"] = {"u": "https://youtu.be/" + vid, "t": vtitle}
+    for key, name, vid, vtitle, ops in VIDEO_BASES:
+        if key in bases:   # если база уже известна из чата — только видеo допишем ниже
+            continue
+        raw = os.path.join(OUTDIR, "tmp_video", key + ".jpg")
+        if not fetch_video_frame(vid, raw):
+            continue
+        im = Image.open(raw).convert("RGB")
+        out = key + "-1"
+        big = im.copy(); big.thumbnail((1600, 1600), Image.LANCZOS)
+        big.save(os.path.join(OUTDIR, out + ".webp"), "WEBP", quality=80, method=5)
+        sm = im.copy(); sm.thumbnail((420, 420), Image.LANCZOS)
+        sm.save(os.path.join(THUMBS, out + ".webp"), "WEBP", quality=70, method=5)
+        bases[key] = {
+            "id": key, "name": name, "ops": list(ops),
+            "note": "",
+            "from": "video",
+            "shots": [{
+                "img": "img/bases/" + out + ".webp",
+                "thumb": "img/bases/t/" + out + ".webp",
+                "lvl": None, "fp": None, "date": "",
+            }],
+            "video": {"u": "https://youtu.be/" + vid, "t": vtitle},
+        }
+        print(f"  видео-база: {name} (кадр из {vid})")
+
+    out = sorted(bases.values(), key=lambda b: -max((s["fp"] or 0) for s in b["shots"]))
     json.dump(out, open(os.path.join(APP, "content", "bases.json"), "w", encoding="utf-8"),
               ensure_ascii=False, indent=1)
     print(f"баз: {len(out)}, скринов: {sum(len(b['shots']) for b in out)} -> data/bases.json")
     for b in out:
         print(f"  {b['name']:22} {len(b['shots'])} скрин(ов), очки силы: "
-              f"{', '.join(str(s['fp']) for s in b['shots'])}, операции: {b['ops'] or '—'}")
+              f"{', '.join(str(s['fp'] or '—') for s in b['shots'])}, операции: {b['ops'] or '—'}")
 
 
 if __name__ == "__main__":

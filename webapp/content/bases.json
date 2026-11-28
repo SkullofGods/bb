@@ -52,7 +52,7 @@
   ],
   "video": {
    "u": "https://youtu.be/Btr6CJz7oQY",
-   "t": "Двумя атаками топ-группа (Дуплексность)"
+   "t": "Двумя атаками топ-группой (Дуплексность)"
   }
  },
  {
@@ -113,7 +113,7 @@
   ],
   "video": {
    "u": "https://youtu.be/dL0a3e1b3zI",
-   "t": "Четырьмя атаками: взлом + командная работа (Дуплексность)"
+   "t": "Четырьмя атаками: взлом и командная работа (Дуплексность)"
   }
  },
  {
@@ -314,6 +314,248 @@
   "video": {
    "u": "https://youtu.be/KAylxXom9wc",
    "t": "Базуки: базовые принципы (операция Робкая надежда)"
+  }
+ },
+ {
+  "id": "winged",
+  "name": "Winged",
+  "ops": [
+   24
+  ],
+  "note": "",
+  "from": "video",
+  "shots": [
+   {
+    "img": "img/bases/winged-1.webp",
+    "thumb": "img/bases/t/winged-1.webp",
+    "lvl": null,
+    "fp": null,
+    "date": ""
+   }
+  ],
+  "video": {
+   "u": "https://youtu.be/JCpCGlvEMac",
+   "t": "Соло на прототипах и лазерщицах"
+  }
+ },
+ {
+  "id": "green-court",
+  "name": "Green Court",
+  "ops": [
+   24
+  ],
+  "note": "",
+  "from": "video",
+  "shots": [
+   {
+    "img": "img/bases/green-court-1.webp",
+    "thumb": "img/bases/t/green-court-1.webp",
+    "lvl": null,
+    "fp": null,
+    "date": ""
+   }
+  ],
+  "video": {
+   "u": "https://youtu.be/1aXJJZDnl1k",
+   "t": "Тремя атаками: командная работа"
+  }
+ },
+ {
+  "id": "humblepie",
+  "name": "Humblepie",
+  "ops": [
+   24
+  ],
+  "note": "",
+  "from": "video",
+  "shots": [
+   {
+    "img": "img/bases/humblepie-1.webp",
+    "thumb": "img/bases/t/humblepie-1.webp",
+    "lvl": null,
+    "fp": null,
+    "date": ""
+   }
+  ],
+  "video": {
+   "u": "https://youtu.be/dJgZ__0kFD0",
+   "t": "Двумя атаками"
+  }
+ },
+ {
+  "id": "redline",
+  "name": "Redline",
+  "ops": [
+   24
+  ],
+  "note": "",
+  "from": "video",
+  "shots": [
+   {
+    "img": "img/bases/redline-1.webp",
+    "thumb": "img/bases/t/redline-1.webp",
+    "lvl": null,
+    "fp": null,
+    "date": ""
+   }
+  ],
+  "video": {
+   "u": "https://youtu.be/hQGIhCgixt0",
+   "t": "Двумя атаками"
+  }
+ },
+ {
+  "id": "outworks",
+  "name": "Outworks",
+  "ops": [
+   24
+  ],
+  "note": "",
+  "from": "video",
+  "shots": [
+   {
+    "img": "img/bases/outworks-1.webp",
+    "thumb": "img/bases/t/outworks-1.webp",
+    "lvl": null,
+    "fp": null,
+    "date": ""
+   }
+  ],
+  "video": {
+   "u": "https://youtu.be/-N84cI_Znso",
+   "t": "Зачистка горячим котлом"
+  }
+ },
+ {
+  "id": "titan",
+  "name": "Titan",
+  "ops": [
+   24
+  ],
+  "note": "",
+  "from": "video",
+  "shots": [
+   {
+    "img": "img/bases/titan-1.webp",
+    "thumb": "img/bases/t/titan-1.webp",
+    "lvl": null,
+    "fp": null,
+    "date": ""
+   }
+  ],
+  "video": {
+   "u": "https://youtu.be/sJZuK1gsBpE",
+   "t": "Соло"
+  }
+ },
+ {
+  "id": "titanic",
+  "name": "Titanic",
+  "ops": [
+   24
+  ],
+  "note": "",
+  "from": "video",
+  "shots": [
+   {
+    "img": "img/bases/titanic-1.webp",
+    "thumb": "img/bases/t/titanic-1.webp",
+    "lvl": null,
+    "fp": null,
+    "date": ""
+   }
+  ],
+  "video": {
+   "u": "https://youtu.be/6k6VVCfyGlY",
+   "t": "Соло: заход по правому краю"
+  }
+ },
+ {
+  "id": "torrent",
+  "name": "Torrent",
+  "ops": [
+   24
+  ],
+  "note": "",
+  "from": "video",
+  "shots": [
+   {
+    "img": "img/bases/torrent-1.webp",
+    "thumb": "img/bases/t/torrent-1.webp",
+    "lvl": null,
+    "fp": null,
+    "date": ""
+   }
+  ],
+  "video": {
+   "u": "https://youtu.be/x3d53u-6rFY",
+   "t": "Соло от топовой группы"
+  }
+ },
+ {
+  "id": "rogue",
+  "name": "Rogue",
+  "ops": [
+   24
+  ],
+  "note": "",
+  "from": "video",
+  "shots": [
+   {
+    "img": "img/bases/rogue-1.webp",
+    "thumb": "img/bases/t/rogue-1.webp",
+    "lvl": null,
+    "fp": null,
+    "date": ""
+   }
+  ],
+  "video": {
+   "u": "https://youtu.be/g-Nz0wKYlX0",
+   "t": "Соло от топовой группы"
+  }
+ },
+ {
+  "id": "boomtown",
+  "name": "Boomtown",
+  "ops": [
+   24
+  ],
+  "note": "",
+  "from": "video",
+  "shots": [
+   {
+    "img": "img/bases/boomtown-1.webp",
+    "thumb": "img/bases/t/boomtown-1.webp",
+    "lvl": null,
+    "fp": null,
+    "date": ""
+   }
+  ],
+  "video": {
+   "u": "https://youtu.be/OSTSqUbJDAE",
+   "t": "Соло на вертолётах с Руддеро"
+  }
+ },
+ {
+  "id": "strategize",
+  "name": "Strategize",
+  "ops": [
+   24
+  ],
+  "note": "",
+  "from": "video",
+  "shots": [
+   {
+    "img": "img/bases/strategize-1.webp",
+    "thumb": "img/bases/t/strategize-1.webp",
+    "lvl": null,
+    "fp": null,
+    "date": ""
+   }
+  ],
+  "video": {
+   "u": "https://youtu.be/DuGVdjzxZzk",
+   "t": "Топовой группой"
   }
  }
 ]

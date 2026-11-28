@@ -179,8 +179,8 @@
 
       if (bases.length) {
         html += basesGrid(bases) +
-          '<div class="tiny" style="margin:9px 2px">Отмечено баз: ' + bases.length + ' из ' + o.bases +
-          '. Остальные добавляются по мере того, как они попадаются.</div>';
+          '<div class="tiny" style="margin:9px 2px">' + bases.length + ' типов баз. Состав операции меняется ' +
+          'при каждом запуске — здесь всё, что встречалось: разведка из чата и кадры из видео-разборов.</div>';
       } else {
         html += '<div class="card"><p style="margin:0 0 10px;font-size:13.5px;color:var(--muted);line-height:1.5">' +
           'Для этой операции базы ещё не отмечены. Набор баз генерируется заново при каждом запуске, ' +
@@ -267,7 +267,8 @@
       var html =
         '<div class="hero" style="background:linear-gradient(135deg,var(--red-soft),transparent)">' +
           '<span class="hero-badge">силовая база</span><h1>' + esc(b.name) + '</h1>' +
-          '<p>Схема разведки из чата опергруппы' + (b.note ? ' · ' + esc(b.note) : '') + '</p>' +
+          '<p>' + (b.from === 'video' ? 'Схема из видео-разбора' : 'Схема разведки из чата опергруппы')
+            + (b.note ? ' · ' + esc(b.note) : '') + '</p>' +
         '</div>' +
 
         '<div class="statgrid">' +
@@ -278,9 +279,13 @@
 
         UI.secTitle('Схема' + (b.shots.length > 1 ? 'ы (' + b.shots.length + ')' : '')) +
         b.shots.map(function (s, i) {
+          var meta = [];
+          if (s.lvl) meta.push('ур. ' + s.lvl);
+          if (s.fp) meta.push(s.fp + ' очков силы');
+          if (s.date) meta.push(esc(s.date));
           return '<div class="base-shot" data-shot="' + i + '">' +
             '<img loading="lazy" src="' + esc(s.img) + '" alt="">' +
-            '<div class="bs-meta">ур. ' + s.lvl + ' · ' + s.fp + ' очков силы · ' + esc(s.date) +
+            '<div class="bs-meta">' + meta.join(' · ') +
             ' <span class="bs-hint">нажми, чтобы открыть</span></div></div>';
         }).join('') +
 
