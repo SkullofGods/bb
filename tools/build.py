@@ -804,6 +804,10 @@ def build_ops(tables):
 # (Google gtx, фолбэк MyMemory), названия юнитов подставляем свои до перевода,
 # чтобы «Rifleman» стал «Стрелком», а не «стрелком-винтовочником».
 
+TITLE_FIXES = {
+    "Perfectly Matches Update": "Обновление «Идеальные пары»",
+}
+
 UPDATES_PAGE = "Version History"
 UPDATES_KEEP = 8
 MONTHS = {"January": "января", "February": "февраля", "March": "марта", "April": "апреля",
@@ -971,8 +975,9 @@ def build_updates(refetch=False, retranslate=False):
         if not sections:
             continue
 
-        # перевод
-        t_ru = mt(_names_ru(title)) or title
+        # перевод; фиксированные варианты там, где машинный перевод калечит
+        # официальное название патча
+        t_ru = TITLE_FIXES.get(title) or mt(_names_ru(title)) or title
         if t_ru.lower().rstrip(". ") in ("обновлять", "обновление"):
             t_ru = "Обновление игры"
         upd = {"t": t_ru, "d": _ru_date(date_en),
