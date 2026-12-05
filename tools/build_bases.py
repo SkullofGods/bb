@@ -69,6 +69,13 @@ CHAT_VIDEOS = {
     "hardkor":           ("hgM7HdNWfNk", "Соло (Масштабная атака)"),
 }
 
+# Схемы не из выгрузки чата, а отдельными файлами (например, присланные скрины
+# с разметкой атаки). Лежат в tools/bases_src/, переживают пересборку.
+# (файл, название, уровень, очки силы, № операций, дата)
+LOCAL_SHOTS = [
+    ("yavanec-3.png", "Яванец", 144, 229, [], "06.12.2026"),
+]
+
 # Базы без скринов из чата: схема берётся кадром из видео-разбора на YouTube
 # (i.ytimg.com/vi/<id>/maxres1.jpg — чистый кадр 720p с начала атаки).
 # Кадр скачивается один раз и лежит в webapp/img/bases; пересборка не качает заново.
@@ -160,6 +167,31 @@ def main():
             "lvl": lvl, "fp": fp,
             "date": date.group(1).replace("-", ".") if date else "",
         })
+
+    # схемы отдельными файлами (присланные скрины с разметкой атаки)
+    srcdir = os.path.join(ROOT, "tools", "bases_src")
+    for fname, name, lvl, fp, ops, date in LOCAL_SHOTS:
+        src = os.path.join(srcdir, fname)
+        if not os.path.exists(src):
+            print("  нет файла:", fname)
+            continue
+        key = slug(name)
+        b = bases.setdefault(key, {"id": key, "name": name, "ops": [], "note": "", "shots": []})
+        for o in ops:
+            if o not in b["ops"]:
+                b["ops"].append(o)
+        out = f"{key}-{len(b['shots']) + 1}"
+        im = Image.open(src).convert("RGB")
+        big = im.copy(); big.thumbnail((1600, 1600), Image.LANCZOS)
+        big.save(os.path.join(OUTDIR, out + ".webp"), "WEBP", quality=80, method=5)
+        sm = im.copy(); sm.thumbnail((420, 420), Image.LANCZOS)
+        sm.save(os.path.join(THUMBS, out + ".webp"), "WEBP", quality=70, method=5)
+        b["shots"].append({
+            "img": "img/bases/" + out + ".webp",
+            "thumb": "img/bases/t/" + out + ".webp",
+            "lvl": lvl, "fp": fp, "date": date,
+        })
+        print(f"  локальная схема: {name} ({fname})")
 
     # базы со схемой из видео: кадры уже скачаны в img/bases/tmp_video/
     os.makedirs(os.path.join(OUTDIR, "tmp_video"), exist_ok=True)
