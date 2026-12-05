@@ -138,6 +138,21 @@
   }
  },
  {
+  "id": "himera",
+  "name": "Химера",
+  "ops": [],
+  "note": "",
+  "shots": [
+   {
+    "img": "img/bases/himera-1.webp",
+    "thumb": "img/bases/t/himera-1.webp",
+    "lvl": 168,
+    "fp": 315,
+    "date": "31.01.2025"
+   }
+  ]
+ },
+ {
   "id": "mantikora",
   "name": "Мантикора",
   "ops": [],
@@ -223,6 +238,28 @@
   }
  },
  {
+  "id": "yavanec",
+  "name": "Яванец",
+  "ops": [],
+  "note": "",
+  "shots": [
+   {
+    "img": "img/bases/yavanec-1.webp",
+    "thumb": "img/bases/t/yavanec-1.webp",
+    "lvl": null,
+    "fp": 260,
+    "date": "31.01.2025"
+   },
+   {
+    "img": "img/bases/yavanec-2.webp",
+    "thumb": "img/bases/t/yavanec-2.webp",
+    "lvl": null,
+    "fp": 260,
+    "date": "31.01.2025"
+   }
+  ]
+ },
+ {
   "id": "dolgopyat",
   "name": "Долгопят",
   "ops": [],
@@ -289,6 +326,21 @@
    "u": "https://youtu.be/Jh0pMJmF0z8",
    "t": "Соло, 7 шоков, энергия на экране (Тупик)"
   }
+ },
+ {
+  "id": "kallisto",
+  "name": "Каллисто",
+  "ops": [],
+  "note": "",
+  "shots": [
+   {
+    "img": "img/bases/kallisto-1.webp",
+    "thumb": "img/bases/t/kallisto-1.webp",
+    "lvl": null,
+    "fp": 173,
+    "date": "31.01.2025"
+   }
+  ]
  },
  {
   "id": "kvota",

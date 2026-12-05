@@ -12,6 +12,36 @@
     { id: 'critters',    ru: 'Криттеры',         short: 'Криттеры' }
   ];
 
+  /* Способности героев: тратят ту же энергию канонерки.
+     Цены — с вики (страницы способностей): старт и рост за применение. */
+  var HEROES = [
+    { id: 'sgt-brick', ru: 'Сержант Брик', abils: [
+      { id: 'cluster-grenade', ru: 'Кассетная граната', base: 3, step: 3 },
+      { id: 'iron-will', ru: 'Железная воля', base: 6, step: 12 },
+      { id: 'battle-orders', ru: 'Боевые приказы', base: 6, step: 12 }
+    ]},
+    { id: 'cpt-everspark', ru: 'Капитан Эверспарк', abils: [
+      { id: 'critter-swarm', ru: 'Рой криттеров', base: 8, step: 7 },
+      { id: 'explosive-charges', ru: 'Взрывной заряд', base: 6, step: 4 },
+      { id: 'universal-remote', ru: 'Суперпульт', base: 8, step: 7 }
+    ]},
+    { id: 'dr-kavan', ru: 'Доктор Каван', abils: [
+      { id: 'crystal-critters', ru: 'Кристальные криттеры', base: 8, step: 7 },
+      { id: 'ice-shields', ru: 'Ледяные щиты', base: 6, step: 8 },
+      { id: 'second-wind', ru: 'Второе дыхание', base: 8, step: 10 }
+    ]},
+    { id: 'pvt-bullit', ru: 'Рядовой Буллит', abils: [
+      { id: 'taunt', ru: 'Провокация', base: 3, step: 2 },
+      { id: 'energy-drink', ru: 'Бодрящий напиток', base: 8, step: 8 },
+      { id: 'shock-knuckles', ru: 'Кастет-шокер', base: 3, step: 6 }
+    ]},
+    { id: 'cpt-ruddero', ru: 'Капитан Руддеро', abils: [
+      { id: 'wingman-rush', ru: 'Рывок напарников', base: 3, step: 3 },
+      { id: 'bombing-run', ru: 'Бомбовый удар', base: 4, step: 4 },
+      { id: 'seeker-shot', ru: 'Выстрел искателя', base: 7, step: 7 }
+    ]}
+  ];
+
   var KEY = 'bb_calc_v1';
   var PKEY = 'bb_calc_profiles';
 
@@ -36,6 +66,7 @@
     return {
       gb: 20, energyBonus: 0, dmgBonus: 0, hpBonus: 0, destroyed: 0,
       plan: { artillery: 4, barrage: 1, 'shock-bomb': 0, 'smoke-screen': 0, flare: 0, medkit: 0, critters: 0 },
+      heroPlan: {},
       lv: { artillery: 20, barrage: 18 },
       target: { group: 'defenses', id: 'boom-cannon', lvl: 10 },
       weapon: 'artillery'
@@ -48,7 +79,7 @@
       if (!s || typeof s !== 'object') return defaults();
       var d = defaults();
       Object.keys(d).forEach(function (k) { if (s[k] == null) s[k] = d[k]; });
-      ['plan', 'lv', 'target'].forEach(function (k) {
+      ['plan', 'heroPlan', 'lv', 'target'].forEach(function (k) {
         s[k] = Object.assign({}, d[k], s[k] || {});
       });
       return s;
@@ -147,7 +178,7 @@
   }
 
   global.CALC = {
-    ABILS: ABILS,
+    ABILS: ABILS, HEROES: HEROES,
     loadState: loadState, saveState: saveState, defaults: defaults,
     loadProfiles: loadProfiles, saveProfiles: saveProfiles, snapshot: snapshot,
     statAt: statAt, maxLevel: maxLevel, abilityCost: abilityCost,

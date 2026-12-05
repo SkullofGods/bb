@@ -403,6 +403,38 @@ details.acc .acc-body li::marker { color: var(--gold); }
 }
 .combo-desc { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
 
+/* Способности героев в калькуляторе: портрет + имя над способностями */
+.ab-hero {
+  display: flex; align-items: center; gap: 9px;
+  margin: 14px 2px 6px; font-size: 12.5px; font-weight: 700;
+}
+.ab-hero img { width: 28px; height: 28px; border-radius: 8px; object-fit: cover; }
+.ab-hero:first-child { margin-top: 2px; }
+
+/* Статуи: карточка бонуса — иконки трёх классов с процентами */
+.st-bonus {
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: 14px; padding: 10px 12px 12px; margin-bottom: 8px;
+}
+.st-bonus .st-name { font-size: 13.5px; font-weight: 700; margin-bottom: 8px; }
+.st-vals { display: flex; align-items: flex-end; gap: 10px; }
+.st-v {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  background: var(--surface-2); border: 1px solid var(--line);
+  border-radius: 12px; padding: 8px 6px 7px; flex: 1; min-width: 0;
+}
+.st-v img { display: block; object-fit: contain; }
+.st-v.mp img { width: 56px; height: 56px; }
+.st-v.gd img { width: 44px; height: 44px; }
+.st-v.id img { width: 34px; height: 34px; }
+.st-v b { font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.st-v span { font-size: 9.5px; color: var(--muted-2); text-transform: uppercase; letter-spacing: .4px; }
+.st-elem { font-size: 14px; font-weight: 800; margin: 18px 2px 9px; }
+.st-e-life { color: var(--green); }
+.st-e-ice { color: var(--blue); }
+.st-e-magma { color: var(--red); }
+.st-e-dark { color: var(--purple); }
+
 /* Задачи и идеи */
 .ticket {
   display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;

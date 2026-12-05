@@ -208,7 +208,7 @@
       return '<button class="base-card" data-href="#/base/' + esc(b.id) + '">' +
         (s.thumb ? '<img loading="lazy" src="' + esc(s.thumb) + '" alt="">' : '') +
         '<span class="bc-t"><b>' + esc(b.name) + '</b>' +
-        '<span>' + (s.fp ? s.fp + ' ОС · ур. ' + s.lvl : '') +
+        '<span>' + (s.fp ? s.fp + ' ОС' : '') + (s.lvl ? ' · ур. ' + s.lvl : '') +
         (b.shots.length > 1 ? ' · ' + b.shots.length + ' варианта' : '') + '</span></span>' +
         '</button>';
     }).join('') + '</div>';
@@ -595,6 +595,10 @@
 
           '<div class="result" id="c-res"></div>' +
           '<div class="ab-list" id="c-plan"></div>' +
+
+          UI.secTitle('Способности героев') +
+          '<div class="ab-list" id="c-hero"></div>' +
+
           '<div class="src"><button class="chip" id="c-reset">Сбросить</button></div>';
       } else {
         var targetGroups = [
@@ -627,6 +631,9 @@
 
           UI.secTitle('План применений') +
           '<div class="ab-list" id="c-plan"></div>' +
+
+          UI.secTitle('Способности героев') +
+          '<div class="ab-list" id="c-hero"></div>' +
 
           UI.secTitle('Сколько нужно на цель') +
           '<div class="card">' +
@@ -762,6 +769,40 @@
       });
     }
 
+    function renderHeroPlan() {
+      var box = root.querySelector('#c-hero');
+      if (!box) return;
+      box.innerHTML = CALC.HEROES.map(function (h) {
+        var rows = h.abils.map(function (a) {
+          var n = st.heroPlan[a.id] || 0;
+          var cost = CALC.costOf(n, a.base, a.step);
+          var nextCost = a.base + a.step * n;
+          return '<div class="ab">' +
+            '<span class="abn"><b>' + esc(a.ru) + '</b>' +
+            '<span>' + (n ? n + ' раз · ' + cost + ' ⚡ · следующее ' + nextCost + ' ⚡'
+                            : 'старт ' + a.base + ' ⚡, рост +' + a.step) + '</span></span>' +
+            '<span class="stepper"><button data-hdec="' + a.id + '">−</button>' +
+            '<b>' + n + '</b><button data-hinc="' + a.id + '">+</button></span>' +
+          '</div>';
+        }).join('');
+        return '<div class="ab-hero"><img src="img/' + h.id + '.webp" alt=""><b>' + esc(h.ru) + '</b></div>' + rows;
+      }).join('');
+      box.querySelectorAll('[data-hinc]').forEach(function (b) {
+        b.onclick = function () {
+          var id = b.dataset.hinc;
+          st.heroPlan[id] = (st.heroPlan[id] || 0) + 1;
+          save(); renderHeroPlan(); renderEnergy(); UI.haptic('light');
+        };
+      });
+      box.querySelectorAll('[data-hdec]').forEach(function (b) {
+        b.onclick = function () {
+          var id = b.dataset.hdec;
+          st.heroPlan[id] = Math.max(0, (st.heroPlan[id] || 0) - 1);
+          save(); renderHeroPlan(); renderEnergy(); UI.haptic('light');
+        };
+      });
+    }
+
     function totalEnergy() {
       return CALC.gunboatEnergy(gb, st.gb, st.energyBonus) + (st.destroyed || 0) * 3;
     }
@@ -771,6 +812,11 @@
       CALC.ABILS.forEach(function (a) {
         var c = CALC.abilityCost(abilEntries[a.id]);
         s += CALC.costOf(st.plan[a.id] || 0, c.base, c.step);
+      });
+      CALC.HEROES.forEach(function (h) {
+        h.abils.forEach(function (a) {
+          s += CALC.costOf(st.heroPlan[a.id] || 0, a.base, a.step);
+        });
       });
       return s;
     }
@@ -907,6 +953,7 @@
     };
 
     renderPlan();
+    renderHeroPlan();
     if (tab !== 'simple') {
       fillWeaponLevels();
       fillTargets();
@@ -926,10 +973,6 @@
         return t.headers.join(' ').indexOf('Идол') >= 0;
       })[0];
 
-      var RU = {
-        'Life': 'Жизнь (зелёные)', 'Ice': 'Лёд (синие)',
-        'Magma': 'Магма (красные)', 'Dark': 'Тьма (фиолетовые)'
-      };
       var BON = {
         'Gold production increase': 'Добыча золота',
         'Wood , Stone or Iron production increase': 'Добыча дерева / камня / железа',
@@ -943,17 +986,45 @@
         'Power Stone chance increase': 'Шанс камней силы'
       };
 
-      var rows = bonusTable ? bonusTable.rows.map(function (r) {
-        return [RU[r[0]] || r[0], BON[r[1]] || r[1], r[2], r[3], r[4]];
-      }) : [];
+      var ELEM = {
+        'Жизнь': { cls: 'life', ru: 'Жизнь (зелёные)' },
+        'Лёд': { cls: 'ice', ru: 'Лёд (синие)' },
+        'Магма': { cls: 'magma', ru: 'Магма (красные)' },
+        'Тьма': { cls: 'dark', ru: 'Тьма (фиолетовые)' }
+      };
+      var CLASSES = [
+        { key: 'mp', cls: 'masterpiece', t: 'шедевр', col: 4 },
+        { key: 'gd', cls: 'guardian', t: 'страж', col: 3 },
+        { key: 'id', cls: 'idol', t: 'идол', col: 2 }
+      ];
+
+      var byElem = {};
+      (bonusTable ? bonusTable.rows : []).forEach(function (r) {
+        var e = ELEM[r[0]] ? r[0] : null;
+        if (!e) return;
+        byElem[e] = byElem[e] || [];
+        byElem[e].push({ bonus: BON[r[1]] || r[1], vals: CLASSES.map(function (c) { return r[c.col]; }) });
+      });
+
+      var stHtml = Object.keys(ELEM).filter(function (e) { return byElem[e]; }).map(function (e) {
+        var cards = byElem[e].map(function (b) {
+          var vals = CLASSES.map(function (c, i) {
+            return '<div class="st-v ' + c.key + '">' +
+              '<img loading="lazy" src="img/statues/' + ELEM[e].cls + '-' + c.cls + '.webp" alt="">' +
+              '<b>' + esc(b.vals[i]) + '</b><span>' + c.t + '</span></div>';
+          }).join('');
+          return '<div class="st-bonus"><div class="st-name">' + esc(b.bonus) + '</div>' +
+            '<div class="st-vals">' + vals + '</div></div>';
+        }).join('');
+        return '<h3 class="st-elem st-e-' + ELEM[e].cls + '">' + ELEM[e].ru + '</h3>' + cards;
+      }).join('');
 
       var html =
         '<div class="hero" style="background:linear-gradient(135deg,var(--purple-soft),var(--gold-soft))">' +
           '<span class="hero-badge">Артефакты</span><h1>Статуи</h1>' +
           '<p>Четыре стихии, три класса. Процент бонуса выпадает случайно — повлиять нельзя.</p>' +
         '</div>' +
-        (rows.length ? UI.secTitle('Бонусы по классам') +
-          UI.table(['Стихия', 'Бонус', 'Идол', 'Страж', 'Шедевр'], rows) : '') +
+        stHtml +
         UI.secTitle('Что важно для операций') +
         '<div class="card"><ul style="margin:0;padding-left:18px;color:var(--muted);font-size:13.5px;line-height:1.5">' +
           '<li><b style="color:var(--text)">Тьма → энергия канонерки</b> — больше арты и обстрелов за атаку.</li>' +
