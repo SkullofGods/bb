@@ -2,6 +2,7 @@
 .gitignore
 .claude
 ChatExport_*
+videos/
 tools/cache
 __pycache__
 *.pyc

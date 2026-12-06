@@ -138,9 +138,47 @@
   }
  },
  {
+  "id": "hardkor",
+  "name": "Хардкор",
+  "ops": [],
+  "note": "",
+  "shots": [
+   {
+    "img": "img/bases/hardkor-1.webp",
+    "thumb": "img/bases/t/hardkor-1.webp",
+    "lvl": 164,
+    "fp": 292,
+    "date": "30.10.2025"
+   },
+   {
+    "img": "img/bases/replay-hardkor-315.webp",
+    "thumb": "img/bases/t/replay-hardkor-315.webp",
+    "fp": 315,
+    "lvl": 168,
+    "date": "06.12.2026",
+    "replay": {
+     "player": "DESTRUCTOR",
+     "troops": "Солянка с лазерщицами",
+     "steps": [
+      "Высадка справа внизу; войска идут влево вдоль берега.",
+      "Первыми разбирают нижние ряды зелёных ячеек.",
+      "Лазерщицы простреливают несколько рядов перед ядром.",
+      "Отряд собирается ниже ядра и переводит на него огонь."
+     ]
+    }
+   }
+  ],
+  "video": {
+   "u": "https://youtu.be/hgM7HdNWfNk",
+   "t": "Соло (Масштабная атака)"
+  }
+ },
+ {
   "id": "himera",
   "name": "Химера",
-  "ops": [],
+  "ops": [
+   23
+  ],
   "note": "",
   "shots": [
    {
@@ -149,6 +187,53 @@
     "lvl": 168,
     "fp": 315,
     "date": "31.01.2025"
+   },
+   {
+    "img": "img/bases/replay-himera-159.webp",
+    "thumb": "img/bases/t/replay-himera-159.webp",
+    "fp": 159,
+    "lvl": null,
+    "date": "06.12.2026",
+    "replay": {
+     "player": "мир",
+     "troops": "16 ракетных вертолётов и Буллит",
+     "steps": [
+      "Высадка ближе к нижнему углу.",
+      "Вертолёты огибают центральные ряды снизу.",
+      "Снимают орудия на правом краю.",
+      "Бьют по ядру справа; левая часть базы остаётся целой."
+     ],
+     "roster": "img/bases/units-himera-159.webp"
+    }
+   }
+  ]
+ },
+ {
+  "id": "pechka",
+  "name": "Печка",
+  "ops": [
+   23
+  ],
+  "note": "",
+  "shots": [
+   {
+    "img": "img/bases/replay-pechka-315.webp",
+    "thumb": "img/bases/t/replay-pechka-315.webp",
+    "fp": 315,
+    "lvl": null,
+    "date": "06.12.2026",
+    "replay": {
+     "player": "Я рядом..",
+     "troops": "Солянка с лазерщицами",
+     "steps": [
+      "Высадка внизу.",
+      "Сносят плотную нижнюю группу обороны.",
+      "Переводят огонь на правый фланг.",
+      "Заходят в кольцо со стороны берега.",
+      "Бьют по ядру изнутри кольца."
+     ],
+     "roster": "img/bases/units-pechka-315.webp"
+    }
    }
   ]
  },
@@ -219,25 +304,6 @@
   }
  },
  {
-  "id": "hardkor",
-  "name": "Хардкор",
-  "ops": [],
-  "note": "",
-  "shots": [
-   {
-    "img": "img/bases/hardkor-1.webp",
-    "thumb": "img/bases/t/hardkor-1.webp",
-    "lvl": 164,
-    "fp": 292,
-    "date": "30.10.2025"
-   }
-  ],
-  "video": {
-   "u": "https://youtu.be/hgM7HdNWfNk",
-   "t": "Соло (Масштабная атака)"
-  }
- },
- {
   "id": "yavanec",
   "name": "Яванец",
   "ops": [],
@@ -264,6 +330,170 @@
     "fp": 229,
     "date": "06.12.2026"
    }
+  ]
+ },
+ {
+  "id": "titanic",
+  "name": "Титаник",
+  "ops": [
+   23,
+   24
+  ],
+  "note": "",
+  "from": "video",
+  "shots": [
+   {
+    "img": "img/bases/titanic-1.webp",
+    "thumb": "img/bases/t/titanic-1.webp",
+    "lvl": null,
+    "fp": null,
+    "date": ""
+   },
+   {
+    "img": "img/bases/replay-titanic-260.webp",
+    "thumb": "img/bases/t/replay-titanic-260.webp",
+    "fp": 260,
+    "lvl": null,
+    "date": "06.12.2026",
+    "replay": {
+     "player": "Жук✳",
+     "troops": "Солянка с лазерщицами",
+     "steps": [
+      "Десант с левого берега.",
+      "Расчищает левый край плотной группы обороны.",
+      "Выходит на позицию слева от ядра.",
+      "Сводит огонь на ядре, минуя дальний правый фланг."
+     ],
+     "roster": "img/bases/units-titanic-260.webp"
+    }
+   }
+  ],
+  "video": {
+   "u": "https://youtu.be/6k6VVCfyGlY",
+   "t": "Соло: заход по правому краю"
+  },
+  "alias": [
+   "Titanic"
+  ]
+ },
+ {
+  "id": "minotavr",
+  "name": "Минотавр",
+  "ops": [
+   23
+  ],
+  "note": "",
+  "shots": [
+   {
+    "img": "img/bases/replay-minotavr-260.webp",
+    "thumb": "img/bases/t/replay-minotavr-260.webp",
+    "fp": 260,
+    "lvl": null,
+    "date": "06.12.2026",
+    "replay": {
+     "player": "DESTRUCTOR",
+     "troops": "Солянка с лазерщицами",
+     "steps": [
+      "Высадка у левой пристани.",
+      "Зачистка ячеек у берега.",
+      "Отряды расходятся по левой и центральной группам обороны.",
+      "Сходятся у ряда орудий перед ядром.",
+      "Сосредотачивают лучи на ядре."
+     ],
+     "roster": "img/bases/units-minotavr-260.webp"
+    }
+   },
+   {
+    "img": "img/bases/replay-minotavr-227.webp",
+    "thumb": "img/bases/t/replay-minotavr-227.webp",
+    "fp": 227,
+    "lvl": null,
+    "date": "06.12.2026",
+    "replay": {
+     "player": "🇷🇺OI🇷🇺",
+     "troops": "Солянка с лазерщицами",
+     "steps": [
+      "Высадка левее, чем в варианте на 260 ОС.",
+      "Зачистка ближних ячеек.",
+      "Отряд движется по дуге вдоль левого края.",
+      "Поворачивает к проходу у трубы.",
+      "Обстрел ядра слева. В журнале есть предыдущая атака на эту базу."
+     ],
+     "roster": "img/bases/units-minotavr-227.webp"
+    }
+   }
+  ]
+ },
+ {
+  "id": "dioksin",
+  "name": "Диоксин",
+  "ops": [
+   23
+  ],
+  "note": "",
+  "shots": [
+   {
+    "img": "img/bases/replay-dioksin-227.webp",
+    "thumb": "img/bases/t/replay-dioksin-227.webp",
+    "fp": 227,
+    "lvl": null,
+    "date": "06.12.2026",
+    "replay": {
+     "player": "No money",
+     "troops": "Солянка с лазерщицами",
+     "steps": [
+      "Высаживаются слева.",
+      "Пробивают ближние к пристани орудия.",
+      "Поднимаются по левому флангу, не зачищая правую половину базы.",
+      "Бьют по ядру снизу слева. Это добивание: в отчёте 226 из 227 ОС."
+     ],
+     "roster": "img/bases/units-dioksin-227.webp"
+    }
+   }
+  ]
+ },
+ {
+  "id": "strategize",
+  "name": "Стратег",
+  "ops": [
+   23,
+   24
+  ],
+  "note": "",
+  "from": "video",
+  "shots": [
+   {
+    "img": "img/bases/strategize-1.webp",
+    "thumb": "img/bases/t/strategize-1.webp",
+    "lvl": null,
+    "fp": null,
+    "date": ""
+   },
+   {
+    "img": "img/bases/replay-strategize-205.webp",
+    "thumb": "img/bases/t/replay-strategize-205.webp",
+    "fp": 205,
+    "lvl": null,
+    "date": "06.12.2026",
+    "replay": {
+     "player": "Air✅",
+     "troops": "Солянка с лазерщицами",
+     "steps": [
+      "Высадка справа внизу.",
+      "Зачищают ближайшие к берегу постройки.",
+      "Смещаются влево к нижнему блоку обороны.",
+      "Поднимаются через левую половину базы.",
+      "Добивают ядро слева. В журнале видна более ранняя атака на «Стратега»."
+     ]
+    }
+   }
+  ],
+  "video": {
+   "u": "https://youtu.be/DuGVdjzxZzk",
+   "t": "Топовой группой"
+  },
+  "alias": [
+   "Strategize"
   ]
  },
  {
@@ -303,7 +533,9 @@
  {
   "id": "orbifold",
   "name": "Орбифольд",
-  "ops": [],
+  "ops": [
+   23
+  ],
   "note": "",
   "shots": [
    {
@@ -312,6 +544,53 @@
     "lvl": 125,
     "fp": 190,
     "date": "17.12.2024"
+   },
+   {
+    "img": "img/bases/replay-orbifold-189.webp",
+    "thumb": "img/bases/t/replay-orbifold-189.webp",
+    "fp": 189,
+    "lvl": null,
+    "date": "06.12.2026",
+    "replay": {
+     "player": "☆ℛℭℱ☆",
+     "troops": "Солянка с лазерщицами",
+     "steps": [
+      "Высадка справа.",
+      "Разбирают оборону у края площадки.",
+      "Обходят кольцо орудий сверху.",
+      "Зачищают верхнюю сторону ядра.",
+      "Стреляют по ядру с тыла."
+     ],
+     "roster": "img/bases/units-orbifold-189.webp"
+    }
+   }
+  ]
+ },
+ {
+  "id": "kompleks",
+  "name": "Комплекс",
+  "ops": [
+   23
+  ],
+  "note": "",
+  "shots": [
+   {
+    "img": "img/bases/replay-kompleks-189.webp",
+    "thumb": "img/bases/t/replay-kompleks-189.webp",
+    "fp": 189,
+    "lvl": null,
+    "date": "06.12.2026",
+    "replay": {
+     "player": "madam",
+     "troops": "Зуки (базуки)",
+     "steps": [
+      "Зуки высаживаются справа под дымом.",
+      "Идут мимо правой группы обороны, не открывая огонь.",
+      "До верхнего края весь маршрут закрыт цепочкой дымовых завес.",
+      "Собираются слева от ядра. До выхода из дыма счёт остаётся 0/189.",
+      "Выходят из дыма и сразу бьют по ядру."
+     ]
+    }
    }
   ]
  },
@@ -350,6 +629,50 @@
   ]
  },
  {
+  "id": "boomtown",
+  "name": "Взрывоград",
+  "ops": [
+   23,
+   24
+  ],
+  "note": "",
+  "from": "video",
+  "shots": [
+   {
+    "img": "img/bases/boomtown-1.webp",
+    "thumb": "img/bases/t/boomtown-1.webp",
+    "lvl": null,
+    "fp": null,
+    "date": ""
+   },
+   {
+    "img": "img/bases/replay-boomtown-159.webp",
+    "thumb": "img/bases/t/replay-boomtown-159.webp",
+    "fp": 159,
+    "lvl": null,
+    "date": "06.12.2026",
+    "replay": {
+     "player": "мир",
+     "troops": "Вертолёты",
+     "steps": [
+      "Заход с левого берега.",
+      "Зачистка группы у контейнеров.",
+      "Облёт вдоль верхнего края карты.",
+      "Разворот у правого минного поля.",
+      "Огонь по ядру справа. На старте уже было 10 из 159 ОС."
+     ]
+    }
+   }
+  ],
+  "video": {
+   "u": "https://youtu.be/OSTSqUbJDAE",
+   "t": "Соло на вертолётах с Руддеро"
+  },
+  "alias": [
+   "Boomtown"
+  ]
+ },
+ {
   "id": "kvota",
   "name": "Квота",
   "ops": [],
@@ -377,7 +700,7 @@
  },
  {
   "id": "winged",
-  "name": "Winged",
+  "name": "Крылатый",
   "ops": [
    24
   ],
@@ -395,11 +718,14 @@
   "video": {
    "u": "https://youtu.be/JCpCGlvEMac",
    "t": "Соло на прототипах и лазерщицах"
-  }
+  },
+  "alias": [
+   "Winged"
+  ]
  },
  {
   "id": "green-court",
-  "name": "Green Court",
+  "name": "Зелёный двор",
   "ops": [
    24
   ],
@@ -417,11 +743,14 @@
   "video": {
    "u": "https://youtu.be/1aXJJZDnl1k",
    "t": "Тремя атаками: командная работа"
-  }
+  },
+  "alias": [
+   "Green Court"
+  ]
  },
  {
   "id": "humblepie",
-  "name": "Humblepie",
+  "name": "Унижение",
   "ops": [
    24
   ],
@@ -439,11 +768,14 @@
   "video": {
    "u": "https://youtu.be/dJgZ__0kFD0",
    "t": "Двумя атаками"
-  }
+  },
+  "alias": [
+   "Humblepie"
+  ]
  },
  {
   "id": "redline",
-  "name": "Redline",
+  "name": "Предел",
   "ops": [
    24
   ],
@@ -461,11 +793,14 @@
   "video": {
    "u": "https://youtu.be/hQGIhCgixt0",
    "t": "Двумя атаками"
-  }
+  },
+  "alias": [
+   "Redline"
+  ]
  },
  {
   "id": "outworks",
-  "name": "Outworks",
+  "name": "Передовые укрепления",
   "ops": [
    24
   ],
@@ -483,11 +818,14 @@
   "video": {
    "u": "https://youtu.be/-N84cI_Znso",
    "t": "Зачистка горячим котлом"
-  }
+  },
+  "alias": [
+   "Outworks"
+  ]
  },
  {
   "id": "titan",
-  "name": "Titan",
+  "name": "Титан",
   "ops": [
    24
   ],
@@ -505,33 +843,14 @@
   "video": {
    "u": "https://youtu.be/sJZuK1gsBpE",
    "t": "Соло"
-  }
- },
- {
-  "id": "titanic",
-  "name": "Titanic",
-  "ops": [
-   24
-  ],
-  "note": "",
-  "from": "video",
-  "shots": [
-   {
-    "img": "img/bases/titanic-1.webp",
-    "thumb": "img/bases/t/titanic-1.webp",
-    "lvl": null,
-    "fp": null,
-    "date": ""
-   }
-  ],
-  "video": {
-   "u": "https://youtu.be/6k6VVCfyGlY",
-   "t": "Соло: заход по правому краю"
-  }
+  },
+  "alias": [
+   "Titan"
+  ]
  },
  {
   "id": "torrent",
-  "name": "Torrent",
+  "name": "Поток",
   "ops": [
    24
   ],
@@ -549,11 +868,14 @@
   "video": {
    "u": "https://youtu.be/x3d53u-6rFY",
    "t": "Соло от топовой группы"
-  }
+  },
+  "alias": [
+   "Torrent"
+  ]
  },
  {
   "id": "rogue",
-  "name": "Rogue",
+  "name": "Бродяга",
   "ops": [
    24
   ],
@@ -571,50 +893,9 @@
   "video": {
    "u": "https://youtu.be/g-Nz0wKYlX0",
    "t": "Соло от топовой группы"
-  }
- },
- {
-  "id": "boomtown",
-  "name": "Boomtown",
-  "ops": [
-   24
-  ],
-  "note": "",
-  "from": "video",
-  "shots": [
-   {
-    "img": "img/bases/boomtown-1.webp",
-    "thumb": "img/bases/t/boomtown-1.webp",
-    "lvl": null,
-    "fp": null,
-    "date": ""
-   }
-  ],
-  "video": {
-   "u": "https://youtu.be/OSTSqUbJDAE",
-   "t": "Соло на вертолётах с Руддеро"
-  }
- },
- {
-  "id": "strategize",
-  "name": "Strategize",
-  "ops": [
-   24
-  ],
-  "note": "",
-  "from": "video",
-  "shots": [
-   {
-    "img": "img/bases/strategize-1.webp",
-    "thumb": "img/bases/t/strategize-1.webp",
-    "lvl": null,
-    "fp": null,
-    "date": ""
-   }
-  ],
-  "video": {
-   "u": "https://youtu.be/DuGVdjzxZzk",
-   "t": "Топовой группой"
-  }
+  },
+  "alias": [
+   "Rogue"
+  ]
  }
 ]

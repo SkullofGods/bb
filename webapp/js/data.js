@@ -58,9 +58,9 @@
         (cache[k] || []).forEach(function (e) {
           index.push({
             kind: 'entry', group: k, id: e.id,
-            title: e.ru, sub: e.en,
+            title: e.ru, sub: catalogOf(k).title,
             // сленг не показывается на страницах, но поиск по нему работает
-            extra: ((e.groupRu || '') + ' ' + (e.alias || []).join(' ')).trim(),
+            extra: e.en + ' ' + (e.alias || []).join(' '),
             img: e.img, href: '#/p/' + k + '/' + e.id
           });
         });
@@ -68,16 +68,18 @@
       (cache.ops ? cache.ops.ops : []).forEach(function (o) {
         index.push({
           kind: 'op', title: o.ru,
-          sub: 'Операция ' + o.n + ' · ' + o.en + (o.chat ? ' · «' + o.chat + '»' : ''),
-          extra: o.note + ' ' + (o.chat || ''), href: '#/op/' + o.n
+          sub: 'Операция №' + o.n + (o.chat ? ' · «' + o.chat + '»' : ''),
+          extra: o.en + ' ' + o.note + ' ' + (o.chat || ''), href: '#/op/' + o.n
         });
       });
       (cache.bases || []).forEach(function (b) {
         index.push({
           kind: 'base', title: b.name, sub: 'Силовая база операций',
-          extra: 'база схема', href: '#/base/' + b.id
+          extra: 'база схема ' + (b.alias || []).join(' '), href: '#/base/' + b.id
         });
       });
+      index.push({ kind: 'archive', title: 'Архив схем', sub: 'Базы всех операций',
+        extra: 'разведка атаки реплеи расстановки', href: '#/bases' });
       (cache.guide ? cache.guide.articles : []).forEach(function (a) {
         index.push({
           kind: 'article', title: a.title, sub: a.sub,

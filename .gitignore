@@ -3,6 +3,7 @@ tools/cache/
 
 # выгрузки чата Telegram — большие и не нужны в репозитории
 ChatExport_*/
+videos/
 
 __pycache__/
 *.pyc

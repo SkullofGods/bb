@@ -22,7 +22,7 @@
 
   function renderTabs(active) {
     tabbar.innerHTML = TABS.map(function (t) {
-      return '<button class="tab' + (t.id === active ? ' on' : '') + '" data-tab="' + t.id + '">' +
+      return '<button class="tab' + (t.id === active ? ' on' : '') + '"' + (t.id === active ? ' aria-current="page"' : '') + ' data-tab="' + t.id + '">' +
         '<i>' + t.icon + '</i><span>' + t.title + '</span></button>';
     }).join('');
     tabbar.querySelectorAll('[data-tab]').forEach(function (b) {
@@ -165,7 +165,9 @@
       (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
     document.documentElement.dataset.theme = scheme === 'light' ? 'light' : 'dark';
     var meta = document.querySelector('meta[name=theme-color]');
-    if (meta) meta.content = scheme === 'light' ? '#eef1f2' : '#101418';
+    var color = scheme === 'light' ? '#eef4f3' : '#101e26';
+    if (meta) meta.content = color;
+    if (inTelegram && tg.setHeaderColor) { try { tg.setHeaderColor(color); } catch (e) { /* старый клиент */ } }
   }
 
   if (tg) {
@@ -173,7 +175,6 @@
       tg.ready();
       tg.expand();
       if (tg.disableVerticalSwipes) tg.disableVerticalSwipes();
-      if (tg.setHeaderColor) tg.setHeaderColor(tg.colorScheme === 'light' ? '#eef1f2' : '#101418');
       tg.onEvent('themeChanged', applyTheme);
       tg.onEvent('backButtonClicked', back);
     } catch (e) { /* открыто вне Telegram */ }

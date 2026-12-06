@@ -30,7 +30,7 @@
       ? '<img src="' + esc(e.img) + '" alt="" loading="lazy">'
       : '<div class="ph">🏝️</div>';
     return '<button class="unit" data-href="#/p/' + esc(group) + '/' + esc(e.id) + '">' +
-      img + '<b>' + esc(e.ru) + '</b><span>' + esc(e.en) + '</span></button>';
+      img + '<b>' + esc(e.ru) + '</b></button>';
   }
 
   function unitGrid(list, group) {
@@ -48,13 +48,13 @@
 
   function table(headers, rows, opts) {
     opts = opts || {};
-    var h = '<div class="tablewrap"><table><thead><tr>' +
+    var h = '<div class="tablewrap"><table class="' + (headers.length > 4 ? 'many-cols' : 'few-cols') + '"><thead><tr>' +
       headers.map(function (x) { return '<th>' + esc(x) + '</th>'; }).join('') +
       '</tr></thead><tbody>' +
       rows.map(function (r, i) {
         var cls = (opts.hl != null && opts.hl === i) ? ' class="hl"' : '';
-        return '<tr' + cls + '>' + r.map(function (c) {
-          return '<td class="num">' + esc(c) + '</td>';
+        return '<tr' + cls + '>' + r.map(function (c, col) {
+          return '<td class="num"' + (headers.length > 4 ? ' data-label="' + esc(headers[col]) + '"' : '') + '>' + esc(c) + '</td>';
         }).join('') + '</tr>';
       }).join('') +
       '</tbody></table></div>';
@@ -70,7 +70,7 @@
 
   function secTitle(t, more) {
     return '<div class="sec-title"><span>' + esc(t) + '</span>' +
-      (more ? '<span class="more" data-href="' + esc(more.href) + '">' + esc(more.title) + ' ›</span>' : '') +
+      (more ? '<button class="more" data-href="' + esc(more.href) + '">' + esc(more.title) + ' ›</button>' : '') +
       '</div>';
   }
 

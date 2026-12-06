@@ -12,6 +12,7 @@ import json
 import os
 import re
 import sys
+from replays import add_replays
 
 sys.stdout.reconfigure(encoding="utf-8")
 
@@ -223,6 +224,14 @@ def main():
         }
         print(f"  видео-база: {name} (кадр из {vid})")
 
+    add_replays(bases)
+    # Русские подписи в архиве; английские имена остаются в поиске.
+    for key, name in {"winged": "Крылатый", "green-court": "Зелёный двор", "humblepie": "Унижение",
+                      "redline": "Предел", "outworks": "Передовые укрепления", "titan": "Титан",
+                      "torrent": "Поток", "rogue": "Бродяга"}.items():
+        if key in bases:
+            bases[key]["alias"] = [bases[key]["name"]]
+            bases[key]["name"] = name
     out = sorted(bases.values(), key=lambda b: -max((s["fp"] or 0) for s in b["shots"]))
     json.dump(out, open(os.path.join(APP, "content", "bases.json"), "w", encoding="utf-8"),
               ensure_ascii=False, indent=1)

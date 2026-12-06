@@ -374,6 +374,59 @@ RU_TEXT_GROUPS = {"troops", "proto_troops", "gunboat", "defenses",
 
 # ------------------------------------------------------------------ утилиты
 
+# Подписи дополнительных таблиц и параметров в новых версиях вики.
+HDR.update({
+    'Damage Per Salvo': 'Урон за залп', 'Maximum Damage Per Second': 'Максимальный урон в секунду',
+    'Typical Damage Per Second^': 'Обычный урон в секунду', 'Standard DPS': 'Базовый урон в секунду',
+    'Burn DPS*': 'Урон от горения в секунду', 'Total Residual Burn Damage': 'Суммарный урон от догорания',
+    'Residual Burn Damage*': 'Урон от догорания', 'DPS*': 'Урон в секунду', 'Real DPS': 'Фактический урон в секунду',
+    "Approximate DPS^ '": 'Примерный урон в секунду', 'DPS (Secondary)': 'Урон в секунду (вторая форма)',
+    'DPS (Tertiary)': 'Урон в секунду (третья форма)', 'Hitpoints (Secondary)': 'Здоровье второй формы',
+    'Hitpoints (Tertiary)': 'Здоровье третьей формы', 'Hitpoints (Total)*': 'Общее здоровье',
+    'New': 'Сейчас', 'Old*': 'Ранее', 'Old /%*': 'Ранее / %', 'Tiles': 'Клетки', 'Storage': 'Запас',
+    'Explosion on Death Radius': 'Радиус взрыва при гибели', 'Zooka Death Spawn Amount': 'Базук после гибели',
+    'Heavy Death Spawn Amount': 'Гор после гибели', 'Heavy Spawn Speed': 'Частота высадки гор',
+    'Former Spawn Speed': 'Прежняя частота высадки', 'Speed Reduction': 'Замедление', 'Random Radius': 'Радиус разброса',
+    'Former Shockbomb duration': 'Прежняя длительность шока', 'Shockbomb Duration': 'Длительность шока',
+    'Shockbomb damage': 'Урон шокового снаряда', 'Shrapnel Damage': 'Урон осколка', 'Shrapnel Count': 'Число осколков',
+    'Corrosion': 'Коррозия', 'Freeze effect': 'Эффект заморозки', 'Turret hitpoins': 'Прочность турели',
+    'Panic Range¹': 'Дальность паники', 'Bomb Damage Radius': 'Радиус поражения бомбы', 'Bomb Damage Delay': 'Задержка взрыва',
+    'Critter Spawn Rate': 'Частота выпуска криттеров', 'Damage Limit': 'Предел урона', 'Damage Reduction': 'Снижение урона',
+    'Grenade Damage': 'Урон гранаты', 'Wingman Rush': 'Атака ведомых', 'Seeker Shot': 'Самонаводящийся выстрел', 'Bombing Run': 'Бомбометание',
+    'Engine Room Number': 'Число машинных отделений', 'Generator Health': 'Прочность генератора', 'Shield Health': 'Прочность щита',
+    'Shield Strength': 'Мощность щита', 'Weapon Lab level Required': 'Нужный уровень лаборатории',
+    'Garrison Ration Limit': 'Запас пайков гарнизона', 'Garrison Space': 'Вместимость гарнизона', 'Troop': 'Войска', 'Unit': 'Боец',
+    'HQ': 'Штаб', 'HQ Level*': 'Уровень штаба', 'XP Lvl Needed': 'Нужный уровень опыта', 'Unlocks': 'Становится доступно',
+    'Combat Engraving Slot': 'Ячейка боевой гравировки', 'Defense Engraving Slot': 'Ячейка защитной гравировки',
+    'Cumulative': 'Всего', 'Cumulative Cost': 'Суммарная стоимость', 'Cumulative Time': 'Суммарное время',
+    'Dive': 'Погружение', 'Max Dive Depth': 'Предельная глубина погружения', 'Maximum Possible Depth': 'Наибольшая глубина',
+    'Drop Chance': 'Шанс выпадения', 'Reward Type': 'Тип награды', 'Protected': 'Защищено', 'Statues': 'Статуи',
+    'Gold per Hour': 'Золото в час', 'Iron Per Hour': 'Железо в час', 'Stone Per Hour': 'Камень в час', 'Wood Per Hour': 'Дерево в час',
+    'Training slot': 'Место обучения', 'Procurement slots': 'Ячейки снабжения', 'Lab Level': 'Уровень лаборатории',
+    'Max Prototroop Level': 'Предельный уровень прототипа войск', 'Prototroop producible': 'Доступный прототип войск',
+    'Prototype Defense Limit': 'Лимит оборонительных прототипов', 'Radar Level Required': 'Нужный уровень радара',
+    'Cost to Uncover Region': 'Цена разведки района', 'Invasion Cap': 'Лимит вторжений', 'New Explorable Regions': 'Новые районы',
+    'New Explorable Islands^': 'Новые острова', 'Explorable Islands Cumulative^': 'Всего доступно островов',
+    'Explorable Regions Cumulative': 'Всего доступно районов', 'Fortified Headquarters': 'Укреплённый штаб',
+    'Gadgets Max Amount': 'Максимум устройств', 'Mystical Monument': 'Мистический монумент',
+    'Tier': 'Ступень', 'Stage': 'Этап', 'Rewards': 'Награды', 'Total Rewards': 'Всего наград', 'Possible Rewards': 'Возможные награды',
+    'Pass Points': 'Очки пропуска', 'Free Rewards': 'Бесплатные награды', 'Premium Rewards': 'Награды пропуска',
+    'Start Date': 'Начало', 'End Date': 'Окончание', 'Month': 'Месяц', 'Date': 'Дата', 'Event': 'Событие', 'Season': 'Сезон',
+    'Tribe': 'Племя', 'Tribe Level': 'Уровень племени', 'Notes': 'Примечания', 'Threshold': 'Порог', 'New Features': 'Нововведения',
+    'Officer': 'Офицер', 'Co-leader': 'Соруководитель', 'Member': 'Участник', 'Leader': 'Руководитель', 'Defense': 'Оборона',
+    'Gunboat Energy': 'Энергия канонерки', 'Troop Damage': 'Урон войск', 'Troop Health': 'Здоровье войск',
+    'Hero Level Required': 'Нужный уровень героя', 'Damage Interval': 'Интервал урона', 'Number of Waves': 'Число волн',
+    'Radar level': 'Уровень радара', 'Proto Token': 'Жетон прототипа', 'Chance of First Intel': 'Шанс первых разведданных',
+    'Chance of Second Intel': 'Шанс вторых разведданных', 'Guaranteed Crystals': 'Гарантированные кристаллы',
+    'Guaranteed Fragments': 'Гарантированные фрагменты', 'Guaranteed Shards': 'Гарантированные осколки',
+    'Sea Zone': 'Морская зона', 'Number': 'Количество', 'View full size image': 'Схема базы', 'Stage Layouts': 'Схемы этапов',
+    'Troop Range inside the Bunker': 'Дальность войск в бункере', 'Invasion Cap by Radar Level': 'Лимит вторжений по уровню радара',
+    'Number of Submarines per Sea Zone': 'Подлодки по морским зонам', 'Blitz Pass': 'Пропуск блица',
+})
+for element, genitive in [('Dark','тьмы'), ('Life','жизни'), ('Magma','магмы'), ('Ice','льда')]:
+    for kind, plural in [('Guardians','Стражи'), ('Idols','Идолы'), ('Masterpieces','Шедевры')]:
+        HDR[f'{element} {kind}'] = f'{plural} {genitive}'
+
 def slug(s):
     s = unicodedata.normalize("NFKD", s)
     return re.sub(r"[^A-Za-z0-9]+", "-", s).strip("-").lower()

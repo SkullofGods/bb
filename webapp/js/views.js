@@ -9,28 +9,26 @@
   function home() {
     return DB.loadAll(['ops', 'guide']).then(function (res) {
       var ops = res[0].ops, guide = res[1];
-      var hard = ops.slice(-5).reverse();
+      var hard = ops.slice(-3).reverse();
 
       var html =
-        '<div class="hero">' +
-          '<span class="hero-badge">Boom Beach</span>' +
-          '<h1>Справочник опергруппы</h1>' +
-          '<p>Операции, войска, прототипы, оборона и расчёт энергии канонерки.</p>' +
+        '<div class="hero chart-hero">' +
+          '<div class="chart-copy"><span class="eyebrow">Полевой справочник</span>' +
+          '<h1>Штаб опергруппы</h1><p>Расстановки баз и маршруты атак из боёв нашей группы.</p>' +
+          '<button class="primary" data-href="#/bases">Архив схем <span aria-hidden="true">↗</span></button></div>' +
+          '<div class="chart-art" aria-hidden="true"><img src="img/headquarters.webp" alt=""></div>' +
         '</div>' +
 
-        '<div class="searchbar" data-href="#/search">' +
+        '<button class="searchbar search-shortcut" data-href="#/search">' +
           '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>' +
-          '<input readonly placeholder="Найти юнит, оборонку, операцию…">' +
-        '</div>' +
+          'Найти войска, базу или операцию</button>' +
 
-        UI.secTitle('Разделы') +
+        UI.secTitle('Перед атакой') +
         UI.tiles([
-          { img: 'img/operation.webp', title: 'Операции', sub: '24 операции, интел, очки силы', href: '#/ops' },
-          { img: 'img/gunboat.webp', title: 'Калькулятор', sub: 'Энергия канонерки и снос целей', href: '#/calc' },
-          { img: 'img/tank.webp', title: 'Войска', sub: '13 юнитов по уровням', href: '#/cat/troops' },
-          { img: 'img/dr-vitamin.webp', title: 'Прототипы', sub: '20 прото-войск', href: '#/cat/proto_troops' },
-          { img: 'img/cannon.webp', title: 'Оборона', sub: 'Что и в каком порядке сносить', href: '#/cat/defenses' },
-          { img: 'img/warrior.webp', title: 'Связки и схемы', sub: 'Солянки, оборона базы', href: '#/guide/combos' }
+          { img: 'img/gunboat.webp', title: 'Калькулятор', sub: 'Расход энергии', href: '#/calc' },
+          { img: 'img/warrior.webp', title: 'Связки войск', sub: 'Кого взять в бой', href: '#/guide/combos' },
+          { img: 'img/tank.webp', title: 'Войска', sub: 'Урон и здоровье', href: '#/cat/troops' },
+          { img: 'img/cannon.webp', title: 'Оборона', sub: 'Выбор целей', href: '#/cat/defenses' }
         ]) +
 
         UI.secTitle('Тяжёлые операции', { href: '#/ops', title: 'все' }) +
@@ -42,8 +40,8 @@
           });
         }).join('') +
 
-        UI.secTitle('Гайды', { href: '#/more', title: 'ещё' }) +
-        guide.articles.slice(0, 4).map(function (a) {
+        UI.secTitle('Советы группы', { href: '#/more', title: 'Все советы' }) +
+        guide.articles.slice(0, 2).map(function (a) {
           return UI.rowItem({ title: a.title, sub: a.sub, href: '#/guide/' + a.id });
         }).join('') +
 
@@ -69,6 +67,11 @@
 
   var opTfSize = UI.store.get('bb_tf', '25');
 
+  function archiveLink() {
+    return '<button class="archive-link" data-href="#/bases"><img src="img/radar.webp" alt="">' +
+      '<span><b>Архив схем</b><small>Все базы и разборы атак</small></span><i aria-hidden="true">↗</i></button>';
+  }
+
   function ops(params) {
     return DB.loadAll(['ops', 'guide']).then(function (res) {
       var data = res[0];
@@ -90,7 +93,7 @@
             { v: '5', t: '5 игроков' }, { v: '10', t: '10' },
             { v: '25', t: '25' }, { v: '50', t: '50' }
           ], opTfSize, 'data-tf') +
-          '<div class="tiny" style="margin:7px 2px 10px">Цена интела зависит от максимального размера группы, а не от числа тех, кто онлайн. ОС — очки силы, нажми на строку для подробностей.</div>' +
+          '<p class="tiny">Интел указан для выбранного размера группы. ОС — очки силы.</p>' +
           '<div id="ops-table"></div>';
       } else if (tab === 'sab') {
         body =
@@ -103,15 +106,12 @@
         var wantId = tab === 'rules' ? 'op-flow' : (tab === 'bases' ? 'power-bases' : 'op-order');
         var art = res[1].articles.filter(function (a) { return a.id === wantId; })[0];
         body = '<div class="article" style="margin-top:12px">' + renderBlocks(art.blocks) + '</div>' +
-          (tab === 'bases'
-            ? UI.rowItem({ title: 'Каталог баз', sub: 'Схемы разведки из чата', href: '#/bases' })
-            : '') +
           UI.rowItem({ title: 'Все гайды', sub: 'Связки войск, энергия, ошибки', href: '#/more' });
       }
 
       return {
         title: 'Операции',
-        html: tabs + body,
+        html: archiveLink() + tabs + body,
         after: function (root) {
           if (tab === 'list') drawOpsTable(root, data.ops);
           root.querySelectorAll('[data-optab]').forEach(function (b) {
@@ -138,32 +138,27 @@
       ['Операция', 'Интел', 'ОС', 'Баз'].map(function (h) { return '<th>' + h + '</th>'; }).join('') +
       '</tr></thead><tbody>' +
       list.map(function (o) {
-        return '<tr data-op="' + o.n + '">' +
-          '<td class="opname"><b>' + o.n + '. ' + esc(o.ru) + '</b>' +
-          '<span class="en">' + esc(o.en) + '</span></td>' +
+        return '<tr data-href="#/op/' + o.n + '">' +
+          '<td class="opname"><a href="#/op/' + o.n + '">' + o.n + '. ' + esc(o.ru) + '</a></td>' +
           '<td class="num">' + esc(o.intel[opTfSize]) + '</td>' +
           '<td class="num">' + esc(o.fp) + '</td>' +
           '<td class="num">' + esc(o.bases) + '</td></tr>';
       }).join('') + '</tbody></table></div>';
     box.innerHTML = html;
-    box.querySelectorAll('[data-op]').forEach(function (tr) {
-      tr.onclick = function () { App.go('#/op/' + tr.dataset.op); };
-    });
   }
 
   /* --- страница одной операции --- */
 
   function operation(n) {
-    return DB.loadAll(['ops', 'bases']).then(function (res) {
-      var o = res[0].ops.filter(function (x) { return String(x.n) === String(n); })[0];
+    return DB.load('ops').then(function (data) {
+      var o = data.ops.filter(function (x) { return String(x.n) === String(n); })[0];
       if (!o) return { title: 'Операция', html: '<div class="empty"><i>🤷</i>Такой операции нет</div>' };
-      var bases = res[1].filter(function (b) { return (b.ops || []).indexOf(o.n) >= 0; });
 
       var html =
         '<div class="hero" style="background:linear-gradient(135deg,var(--gold-soft),transparent)">' +
           '<span class="hero-badge">Операция №' + o.n + '</span>' +
           '<h1>' + esc(o.ru) + '</h1>' +
-          '<p>' + esc(o.en) + (o.note ? ' · ' + esc(o.note) : '') + '</p>' +
+          (o.note ? '<p>' + esc(o.note) + '</p>' : '') +
         '</div>' +
 
         '<div class="statgrid">' +
@@ -175,20 +170,7 @@
         UI.table(['ОПГ 5', 'ОПГ 10', 'ОПГ 25', 'ОПГ 50'],
           [[o.intel['5'], o.intel['10'], o.intel['25'], o.intel['50']]]) +
 
-        UI.secTitle('Базы этой операции');
-
-      if (bases.length) {
-        html += basesGrid(bases) +
-          '<div class="tiny" style="margin:9px 2px">' + bases.length + ' типов баз. Состав операции меняется ' +
-          'при каждом запуске — здесь всё, что встречалось: разведка из чата и кадры из видео-разборов.</div>';
-      } else {
-        html += '<div class="card"><p style="margin:0 0 10px;font-size:13.5px;color:var(--muted);line-height:1.5">' +
-          'Для этой операции базы ещё не отмечены. Набор баз генерируется заново при каждом запуске, ' +
-          'поэтому список собирается по скриншотам разведки.</p>' +
-          '<div class="tiny">Как добавить: скрин разведки базы → <code>webapp/img/bases/</code>, ' +
-          'строка в <code>webapp/content/bases.json</code> с номером операции ' + o.n + '.</div></div>' +
-          UI.rowItem({ title: 'Все известные базы', sub: 'Каталог со схемами', href: '#/bases' });
-      }
+        UI.secTitle('Подготовка') + archiveLink();
 
       html += UI.secTitle('Пригодится') +
         UI.rowItem({ title: 'Порядок атак на базе', sub: 'Что сносить первым и чем', href: '#/ops?tab=order' }) +
@@ -204,47 +186,47 @@
 
   function basesGrid(list) {
     return '<div class="base-grid">' + list.map(function (b) {
-      var s = b.shots[0] || {};
+      var replay = b.shots.find(function (s) { return s.replay; });
+      var s = replay || b.shots[0] || {};
       return '<button class="base-card" data-href="#/base/' + esc(b.id) + '">' +
         (s.thumb ? '<img loading="lazy" src="' + esc(s.thumb) + '" alt="">' : '') +
         '<span class="bc-t"><b>' + esc(b.name) + '</b>' +
         '<span>' + (s.fp ? s.fp + ' ОС' : '') + (s.lvl ? ' · ур. ' + s.lvl : '') +
-        (b.shots.length > 1 ? ' · ' + b.shots.length + ' варианта' : '') + '</span></span>' +
+        (replay ? ' · разбор атаки' : (b.shots.length > 1 ? ' · ' + b.shots.length + ' варианта' : '')) + '</span></span>' +
         '</button>';
     }).join('') + '</div>';
   }
 
   function bases() {
-    return DB.loadAll(['bases', 'ops']).then(function (res) {
-      var list = res[0], ops = res[1].ops;
+    return DB.load('bases').then(function (data) {
+      var list = data.slice().sort(function (a,b) { return a.name.localeCompare(b.name, 'ru'); });
       var html =
-        '<div class="hero" style="background:linear-gradient(135deg,var(--red-soft),transparent)">' +
-          '<span class="hero-badge">схемы</span><h1>Силовые базы</h1>' +
-          '<p>' + list.length + ' баз со скриншотами разведки. Нажми на базу, чтобы посмотреть схему целиком.</p>' +
-        '</div>' +
-        '<div class="card" style="margin-bottom:12px"><div class="tiny">' +
-          'Готовых расстановок в интернете не существует: база собирается заново при каждом запуске операции, ' +
-          'меняются и уровни обороны. Тип базы (например «Лабиринт» или «Мантикора») узнаётся по общему рисунку — ' +
-          'единственный источник схем это разведка нашего чата. Скрин разведки → <code>webapp/img/bases/</code> + ' +
-          'строка в <code>webapp/content/bases.json</code>, и база появится в каталоге и на странице своей операции.' +
-        '</div></div>' +
+        '<div class="hero"><span class="eyebrow">Разведка опергруппы</span><h1>Архив схем</h1>' +
+          '<p>Общий для всех операций. Найди свою базу и сравни расстановку перед высадкой.</p></div>' +
         '<div class="searchbar" style="margin-bottom:10px">' +
           '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>' +
-          '<input id="b-q" placeholder="Название базы">' +
+           '<input id="b-q" type="search" aria-label="Название базы" placeholder="Название базы">' +
         '</div>' +
-        '<div id="b-grid"></div>';
+         UI.seg([{v:'all',t:'Все базы'}, {v:'replay',t:'С разбором атаки'}], 'all', 'data-archive') +
+         '<p class="tiny" id="b-count" aria-live="polite"></p><div id="b-grid"></div>';
       return {
-        title: 'Базы', html: html,
+        title: 'Архив схем', html: html,
         after: function (root) {
-          var inp = root.querySelector('#b-q');
+          var inp = root.querySelector('#b-q'), subset = 'all';
           function draw() {
             var q = inp.value.trim().toLowerCase();
-            var f = list.filter(function (b) { return !q || b.name.toLowerCase().indexOf(q) >= 0; });
+            var f = list.filter(function (b) { return (subset === 'all' || b.shots.some(function (s) { return s.replay; })) && [b.name].concat(b.alias || []).join(' ').toLowerCase().indexOf(q) >= 0; });
+            root.querySelector('#b-count').textContent = 'Найдено баз: ' + f.length;
             root.querySelector('#b-grid').innerHTML = f.length
               ? basesGrid(f)
               : '<div class="empty"><i>🔍</i>Ничего не нашлось</div>';
           }
           inp.oninput = draw;
+          root.querySelectorAll('[data-archive]').forEach(function (btn) { btn.onclick = function () {
+            subset = btn.dataset.archive;
+            root.querySelectorAll('[data-archive]').forEach(function (b) { b.classList.toggle('on', b === btn); });
+            draw();
+          }; });
           draw();
         }
       };
@@ -252,14 +234,9 @@
   }
 
   function base(id) {
-    return DB.loadAll(['bases', 'ops']).then(function (res) {
-      var b = res[0].filter(function (x) { return x.id === id; })[0];
+    return DB.load('bases').then(function (list) {
+      var b = list.filter(function (x) { return x.id === id; })[0];
       if (!b) return { title: 'База', html: '<div class="empty"><i>🤷</i>Такой базы нет</div>' };
-      var ops = res[1].ops;
-      var onOps = (b.ops || []).map(function (n) {
-        var o = ops.filter(function (x) { return x.n === n; })[0];
-        return o ? { n: n, ru: o.ru } : null;
-      }).filter(Boolean);
 
       var maxFp = Math.max.apply(null, b.shots.map(function (s) { return s.fp || 0; }));
       var lvls = b.shots.map(function (s) { return s.lvl; }).filter(Boolean);
@@ -267,7 +244,7 @@
       var html =
         '<div class="hero" style="background:linear-gradient(135deg,var(--red-soft),transparent)">' +
           '<span class="hero-badge">силовая база</span><h1>' + esc(b.name) + '</h1>' +
-          '<p>' + (b.from === 'video' ? 'Схема из видео-разбора' : 'Схема разведки из чата опергруппы')
+          '<p>' + (b.shots.some(function (s) { return s.replay; }) ? 'Разбор атаки опергруппы' : (b.from === 'video' ? 'Схема из видео-разбора' : 'Схема разведки из чата опергруппы'))
             + (b.note ? ' · ' + esc(b.note) : '') + '</p>' +
         '</div>' +
 
@@ -277,35 +254,27 @@
             ? lvls[0] : Math.min.apply(null, lvls) + '–' + Math.max.apply(null, lvls)) : '—') +
         '</div>' +
 
-        UI.secTitle('Схема' + (b.shots.length > 1 ? 'ы (' + b.shots.length + ')' : '')) +
+        UI.secTitle(b.shots.length > 1 ? 'Схемы (' + b.shots.length + ')' : 'Схема') +
         b.shots.map(function (s, i) {
           var meta = [];
           if (s.lvl) meta.push('ур. ' + s.lvl);
           if (s.fp) meta.push(s.fp + ' очков силы');
           if (s.date) meta.push(esc(s.date));
-          return '<div class="base-shot" data-shot="' + i + '">' +
-            '<img loading="lazy" src="' + esc(s.img) + '" alt="">' +
+          var r = s.replay;
+          return '<div class="base-shot"><button class="bs-open" data-shot="' + i + '">' +
+            '<img loading="lazy" src="' + esc(s.img) + '" alt="' + esc((r ? 'Схема атаки: ' : 'Схема базы: ') + b.name) + '">' +
             '<div class="bs-meta">' + meta.join(' · ') +
-            ' <span class="bs-hint">нажми, чтобы открыть</span></div></div>';
+            ' <span class="bs-hint">Открыть схему</span></div></button>' +
+            (r ? '<div class="bs-replay"><b>' + esc(r.troops) + '</b> · ' + esc(r.player) +
+              (r.roster ? '<img class="bs-roster" loading="lazy" src="' + esc(r.roster) + '" alt="Состав из отчёта: флаг — высажено, череп — потери">' : '') +
+              '<ol>' + r.steps.map(function (step) { return '<li>' + esc(step) + '</li>'; }).join('') + '</ol></div>' : '') + '</div>';
         }).join('') +
 
         (b.video
           ? UI.rowItem({ title: '🎬 Видео: как её закрывают', sub: b.video.t, href: b.video.u })
           : '') +
 
-        UI.secTitle('Встречается на операциях');
-
-      if (onOps.length) {
-        html += onOps.map(function (o) {
-          return UI.rowItem({ title: '№' + o.n + ' · ' + o.ru, sub: 'Открыть операцию', href: '#/op/' + o.n });
-        }).join('');
-      } else {
-        html += '<div class="card"><div class="tiny">Операция ещё не отмечена. ' +
-          'Открой <code>webapp/content/bases.json</code>, найди «' + esc(b.name) +
-          '» и впиши номер операции в <code>"ops"</code> — база появится на её странице.</div></div>';
-      }
-
-      html += UI.rowItem({ title: 'Все базы', sub: 'Каталог схем', href: '#/bases' });
+        archiveLink();
 
       return {
         title: b.name, html: html,
@@ -313,7 +282,7 @@
           root.querySelectorAll('[data-shot]').forEach(function (el) {
             el.onclick = function () {
               var s = b.shots[+el.dataset.shot];
-              UI.lightbox(s.img, b.name + ' · ур. ' + s.lvl + ' · ' + s.fp + ' очков силы');
+              UI.lightbox(s.img, [b.name, s.lvl && 'ур. ' + s.lvl, s.fp && s.fp + ' ОС', s.replay && s.replay.troops].filter(Boolean).join(' · '));
             };
           });
         }
@@ -333,18 +302,17 @@
       var html = '';
       if (key === 'meta') {
         html = list.map(function (e) {
-          return UI.rowItem({ title: e.ru, sub: e.en, img: e.img, href: '#/p/meta/' + e.id });
+          return UI.rowItem({ title: e.ru, img: e.img, href: '#/p/meta/' + e.id });
         }).join('');
       } else {
         html = UI.unitGrid(list, key);
       }
-      var others = DB.CATALOG.filter(function (c) { return c.key !== key && c.key !== 'meta'; });
-      html += UI.secTitle('Другие разделы') +
-        '<div class="grid g2">' + others.map(function (c) {
-          return '<button class="tile accent-' + c.accent + '" data-href="#/cat/' + c.key + '">' +
-            '<i>' + c.icon + '</i><b>' + esc(c.title) + '</b></button>';
-        }).join('') + '</div>';
-      return { title: meta.title, html: html };
+      var picker = '<label class="catalog-picker">Раздел каталога<select id="catalog-section">' + DB.CATALOG.map(function (c) {
+        return '<option value="' + c.key + '"' + (c.key === key ? ' selected' : '') + '>' + esc(c.title) + '</option>';
+      }).join('') + '</select></label>';
+      return { title: meta.title, html: picker + html, after: function (root) {
+        root.querySelector('#catalog-section').onchange = function () { App.go('#/cat/' + this.value); };
+      } };
     });
   }
 
@@ -378,7 +346,7 @@
         '<div class="detail-head">' +
           '<div class="art">' + (e.img ? '<img src="' + esc(e.img) + '" alt="">' : '🏝️') + '</div>' +
           '<div><h2>' + esc(e.ru) + '</h2>' +
-          '<div class="en">' + esc(e.en) + '</div>' +
+          '<div class="en">' + esc(DB.catalogOf(group).title) + '</div>' +
           '</div>' +
         '</div>';
 
@@ -446,8 +414,7 @@
           return UI.accordion(s.title, UI.bullets(ruLines),
             !ru && s.title === 'Общая информация');
         }
-        return UI.accordion(s.title + ' (англ.)', UI.bullets(s.lines),
-          !ru && (s.title === 'Коротко' || s.title === 'Общая информация'));
+        return UI.accordion(s.title + ' · оригинал на английском', UI.bullets(s.lines), false);
       }).join('');
 
       var related = relatedLinks(group, e);
@@ -596,8 +563,7 @@
           '<div class="result" id="c-res"></div>' +
           '<div class="ab-list" id="c-plan"></div>' +
 
-          UI.secTitle('Способности героев') +
-          '<div class="ab-list" id="c-hero"></div>' +
+          UI.accordion('Добавить способности героев', '<div class="ab-list" id="c-hero"></div>', false) +
 
           '<div class="src"><button class="chip" id="c-reset">Сбросить</button></div>';
       } else {
@@ -632,8 +598,7 @@
           UI.secTitle('План применений') +
           '<div class="ab-list" id="c-plan"></div>' +
 
-          UI.secTitle('Способности героев') +
-          '<div class="ab-list" id="c-hero"></div>' +
+          UI.accordion('Добавить способности героев', '<div class="ab-list" id="c-hero"></div>', false) +
 
           UI.secTitle('Сколько нужно на цель') +
           '<div class="card">' +
@@ -682,12 +647,12 @@
   function profilesBar(st) {
     var list = CALC.loadProfiles();
     var chips = list.map(function (p) {
-      return '<span class="chip sm' + (st.profile === p.name ? ' on' : '') + '" data-profile="' + esc(p.name) + '">' +
-        esc(p.name) + '</span>';
+      return '<button class="chip sm' + (st.profile === p.name ? ' on' : '') + '" data-profile="' + esc(p.name) + '">' +
+        esc(p.name) + '</button>';
     }).join('');
     return '<div class="chips" style="margin:12px 0">' + chips +
-      '<span class="chip sm" data-profile-save="1">💾 Сохранить</span>' +
-      (st.profile ? '<span class="chip sm" data-profile-del="1">🗑</span>' : '') +
+      '<button class="chip sm" data-profile-save="1">Сохранить профиль</button>' +
+      (st.profile ? '<button class="chip sm" data-profile-del="1">Удалить профиль</button>' : '') +
     '</div>';
   }
 
@@ -1034,8 +999,8 @@
         '</ul></div>' +
         (st.extras || []).filter(function (t) { return t.headers.join(' ').indexOf('Класс статуи') >= 0; })
           .map(function (t) { return UI.secTitle('Создание и разбор') + UI.table(t.headers, t.rows); }).join('') +
-        UI.rowItem({ title: 'Полная страница вики', sub: st.en, img: st.img, href: '#/p/meta/statue' }) +
-        (ps ? UI.rowItem({ title: 'Камни силы', sub: ps.en, img: ps.img, href: '#/p/meta/power-stone' }) : '');
+        UI.rowItem({ title: 'Подробнее о статуях', img: st.img, href: '#/p/meta/statue' }) +
+        (ps ? UI.rowItem({ title: 'Камни силы', img: ps.img, href: '#/p/meta/power-stone' }) : '');
 
       return { title: 'Статуи', html: html };
     });
@@ -1095,12 +1060,12 @@
 
   function faqView() {
     return DB.load('guide').then(function (g) {
-      var html = '<div class="hero"><span class="hero-badge">вопросы</span><h1>FAQ</h1>' +
+      var html = '<div class="hero"><span class="hero-badge">Справочник</span><h1>Частые вопросы</h1>' +
         '<p>Короткие ответы на то, что спрашивают чаще всего.</p></div>' +
         g.faq.map(function (f) {
           return UI.accordion(f.q, '<p style="color:var(--muted);margin:0;line-height:1.5">' + esc(f.a) + '</p>', false);
         }).join('');
-      return { title: 'FAQ', html: html };
+      return { title: 'Частые вопросы', html: html };
     });
   }
 
@@ -1109,10 +1074,9 @@
   function more() {
     return DB.load('guide').then(function (g) {
       var html =
-        UI.secTitle('Гайды') +
-        g.articles.map(function (a) {
+        UI.accordion('Советы и руководства', g.articles.map(function (a) {
           return UI.rowItem({ title: a.title, sub: a.sub, href: '#/guide/' + a.id });
-        }).join('') +
+        }).join(''), false) +
 
         UI.secTitle('Справочники') +
         UI.tiles([
@@ -1122,8 +1086,8 @@
           { img: 'img/sgt-brick.webp', title: 'Герои', sub: '5 героев', href: '#/cat/heroes' },
           { img: 'img/armory.webp', title: 'Постройки', sub: 'Экономика и штаб', href: '#/cat/buildings' },
           { img: 'img/shock-blaster.webp', title: 'Прото-оборона', sub: '12 прототипов', href: '#/cat/proto_defenses' },
-          { img: 'img/boss-base.webp', title: 'Базы операций', sub: 'Схемы разведки', href: '#/bases' },
-          { icon: '❓', title: 'FAQ', sub: 'Частые вопросы', href: '#/faq' },
+          { img: 'img/boss-base.webp', title: 'Архив схем', sub: 'Все базы и разборы', href: '#/bases' },
+          { icon: '❓', title: 'Вопросы', sub: 'Короткие ответы', href: '#/faq' },
           { img: 'img/intel.webp', title: 'Механики', sub: 'Интел, очки силы, подбор', href: '#/p/meta/intel' },
           { img: 'img/player-guide.webp', title: 'Вся вики', sub: 'Механики и события', href: '#/cat/meta' }
         ]) +
@@ -1135,8 +1099,7 @@
         '<div class="card" style="margin-top:16px">' +
           '<div class="tiny">Сборка ' + (window.APP_VERSION || '?') + '. ' +
           'Цифры взяты с англоязычной вики Boom Beach и могут отставать от последнего обновления игры. ' +
-          'Русские названия — из русской вики, где они есть; остальные подписаны английским оригиналом. ' +
-          'Скриншоты — из выгрузки чата опергруппы.</div>' +
+          'Схемы собраны из разведки и записей боёв опергруппы.</div>' +
         '</div>' +
 
         supportButton();
@@ -1421,12 +1384,12 @@
     var html =
       '<div class="hero"><span class="hero-badge">ИИ-помощник</span>' +
         '<h1>Спроси про Boom Beach</h1>' +
-        '<p>Связки, оборона, операции, прототипы — отвечает модель Groq. Помнит разговор внутри визита.</p>' +
+        '<p>Спроси, какие войска взять, как обойти оборону или потратить энергию канонерки.</p>' +
       '</div>' +
       '<div class="ai-log" id="ai-log">' + hist.map(bubble).join('') + '</div>' +
       (hist.length ? '' : '<div class="chips" style="margin:2px 0 10px" id="ai-start">' +
         AI_STARTERS.map(function (q) {
-          return '<span class="chip sm" data-q="' + esc(q) + '">' + esc(q) + '</span>';
+          return '<button class="chip sm" data-q="' + esc(q) + '">' + esc(q) + '</button>';
         }).join('') + '</div>');
 
     return {
